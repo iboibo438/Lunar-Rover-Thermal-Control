@@ -17,11 +17,11 @@ This project models thermal control for a proposed Peary Crater rover mission at
 | [05 Results](05-Results/Peary_v06/) | Nominal mission plot, temperature margins, and energy-balance data |
 | [06 References](06-Refrences/) | Sources for the thermal methods, radiative environment, and material properties |
 
-## Current result
+## Nominal 360-hour result
 
-All modeled hardware with defined temperature ranges passed during the nominal 360-hour case. The array temperature-change rate exceeds the workbook reference at terrain-shadow entry and exit. The 40 K array and reduced-power motor cases retain cold-margin issues.
+All 10 modeled temperature range checks pass. The coldest wheel reached −114.88°C against a −200°C survival limit. The coldest suspension reached −110.00°C against a −180°C survival limit.
 
-Start with the [solver instructions](03-Thermal%20Models/Peary_v06_Thermal_Solver/README.md) to reproduce the analysis or the [results overview](05-Results/Peary_v06/README.md) to review the margins.
+[Download the updated solver ZIP](03-Thermal%20Models/Peary_v06_Updated_Mobility_Limits.zip) · [Nominal temperature margins](05-Results/Peary_v06/nominal_temperature_margins.csv) · [Results and verification cases](05-Results/Peary_v06/README.md)
 
 ## Project team
 

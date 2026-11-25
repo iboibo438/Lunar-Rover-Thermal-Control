@@ -2,6 +2,8 @@
 
 The solver models the 360-hour mission, terrain shadow, and four gearbox patch heaters. It includes the drivetrain temperature interlock and separate hot, cold, and 40 K survival cases.
 
+[Download the updated standalone solver ZIP](../Peary_v06_Updated_Mobility_Limits.zip) and extract it to run the solver with its inputs and full results.
+
 ## Run in Visual Studio on Windows
 
 Use Python 3.12. Open the repository in Visual Studio and change the terminal to this folder.
