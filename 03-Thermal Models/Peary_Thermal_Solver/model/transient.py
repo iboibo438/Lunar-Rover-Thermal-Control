@@ -1,40 +1,51 @@
-"""SciPy equilibrium and transient solvers for the Peary v0.6 heat balances."""
+"""Transient heat storage, sampled controls, and integration cross-checks."""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
 
 import numpy as np
 from scipy.integrate import solve_ivp
-from scipy.optimize import least_squares
 
-import peary_heaters as active
+from .constants import B, C, K0
+from .environment import without_drive_load
+from .heater_control import SwitchState
+from .steady_state import damped_newton, norm_inf
 
 
 RTOL = 2e-8
 TEMPERATURE_ATOL_K = 1e-7
 ENERGY_ATOL_J = 1e-4
 MAX_INTERNAL_STEP_S = 300.
-STEADY_BALANCE_TOL_W = 1e-7
 
 
-def equilibrium(balance, jacobian, initial_K, label):
-    """Fit the nodal heat balances with the analytic Jacobian and positive kelvins."""
-    evaluations = []
-
-    def objective(t):
-        net_W = balance(t)
-        evaluations.append({
-            "evaluation": len(evaluations)+1,
-            "max_abs_residual_W": active.v04.norm_inf(net_W),
-        })
-        return net_W
-
-    solution = least_squares(
-        objective, initial_K, jac=jacobian, bounds=(0., np.inf),
-        method="trf", x_scale="jac", ftol=1e-12, xtol=1e-12, gtol=1e-12,
-        max_nfev=300,
-    )
-    error_W = active.v04.norm_inf(solution.fun)
-    if not solution.success or not np.isfinite(error_W) or error_W > STEADY_BALANCE_TOL_W:
-        raise RuntimeError(f"{label}: {error_W:.3e} W maximum imbalance. {solution.message}")
-    return solution, evaluations
+@dataclass
+class Trace:
+    first_hour: int
+    states_K: np.ndarray
+    switch_state: list[SwitchState]
+    minimum_K: np.ndarray
+    maximum_K: np.ndarray
+    patch_Wh: np.ndarray
+    bank_peak_W: np.ndarray
+    first_law_W: float
+    first_law_J: float
+    first_shadow_ready_h: float | None
+    available_W_each: float
+    maximum_step_rate_K_min: np.ndarray
+    solver_counts: dict[str, int] | None = None
+    drive_requested_seconds: np.ndarray | None = None
+    drive_admitted_seconds: np.ndarray | None = None
+    drive_blocked_seconds: np.ndarray | None = None
+    drive_dissipation_Wh: np.ndarray | None = None
+    starting_drive_admitted: np.ndarray | None = None
+    ending_drive_admitted: np.ndarray | None = None
+    admitted_minimum_K: np.ndarray | None = None
+    admitted_maximum_K: np.ndarray | None = None
+    charge_eligible_seconds: np.ndarray | None = None
+    first_charge_eligible_hour_after_shadow: float | None = None
+    step_energy_residual_W: np.ndarray | None = None
+    integrated_boundary_heat_J: np.ndarray | None = None
 
 
 def trajectory(model, hours, modes, shadow, initial_K, *, first=0, initial_switch=None,
@@ -72,19 +83,19 @@ def trajectory(model, hours, modes, shadow, initial_K, *, first=0, initial_switc
     max_energy_error_W = integrated_boundary_J = 0.
     first_ready_hour = None
     first_charge_hour = None
-    charge_min_K, charge_max_K = active.K0 + np.array(rover.vcfg["limits_C"]["battery_charge"])
+    charge_min_K, charge_max_K = K0 + np.array(rover.vcfg["limits_C"]["battery_charge"])
     lead_start = shadow.start-model.control["lead_hours"]
     counts = {"scipy_segments": 0, "scipy_rhs_evaluations": 0,
               "scipy_jacobian_evaluations": 0, "scipy_lu_factorizations": 0}
 
     for index, (hour, mode) in enumerate(zip(hours, modes), first):
-        drive_power_W = float(hour.loads_W[active.v04.C])
+        drive_power_W = float(hour.loads_W[C])
         if not np.isfinite(drive_power_W) or drive_power_W < 0.:
             raise ValueError(f"{hour.utc.isoformat()}: scheduled drive heat must be finite and nonnegative.")
         drive_requested = drive_power_W > 0.
         check_drive = enforce_drive and drive_requested
         requested_boundary = rover.forcing(hour)
-        blocked_boundary = rover.forcing(active.without_drive_load(hour)) if check_drive else requested_boundary
+        blocked_boundary = rover.forcing(without_drive_load(hour)) if check_drive else requested_boundary
         allowed_boundaries = (requested_boundary, blocked_boundary) if check_drive else (requested_boundary,)
         for boundary in allowed_boundaries:
             if abs(rover.residual(temperature_K, boundary).sum()
@@ -157,7 +168,7 @@ def trajectory(model, hours, modes, shadow, initial_K, *, first=0, initial_switc
             raise RuntimeError(f"{hour.utc.isoformat()}: the integrator returned an invalid kelvin temperature.")
         delta_K = np.diff(temperature, axis=0)
         errors_W = (delta_K @ rover.capacity - np.diff(boundary_J)) / step
-        hour_residuals_W.append(active.v04.norm_inf(errors_W))
+        hour_residuals_W.append(norm_inf(errors_W))
         max_energy_error_W = max(max_energy_error_W, hour_residuals_W[-1])
         integrated_hour_J.append(float(boundary_J[-1]))
         integrated_boundary_J += boundary_J[-1]
@@ -184,7 +195,7 @@ def trajectory(model, hours, modes, shadow, initial_K, *, first=0, initial_switc
 
         # Charge eligibility uses the start of each lit control interval.
         # Actual charging also requires electrical surplus and available capacity.
-        battery_K = temperature[:-1, active.v04.B]
+        battery_K = temperature[:-1, B]
         can_charge = np.flatnonzero(
             (battery_K >= charge_min_K) & (battery_K <= charge_max_K)
             & (hour.beam_W_m2 > 0.) & (not hour.shadow)
@@ -201,7 +212,7 @@ def trajectory(model, hours, modes, shadow, initial_K, *, first=0, initial_switc
     if max_energy_error_W > 1.25e-6:
         raise RuntimeError(f"Whole-rover boundary energy discrepancy {max_energy_error_W:.3e} W.")
     energy_error_J = float(rover.capacity @ (temperature_K-initial_K) - integrated_boundary_J)
-    return active.Trace(
+    return Trace(
         first, np.asarray(samples), switches, np.asarray(minima), np.asarray(maxima),
         np.asarray(patch_Wh), np.asarray(bank_peaks), max_energy_error_W, energy_error_J,
         first_ready_hour, available_W, np.asarray(step_rates), counts,
@@ -218,3 +229,147 @@ def trajectory(model, hours, modes, shadow, initial_K, *, first=0, initial_switc
         step_energy_residual_W=np.asarray(hour_residuals_W),
         integrated_boundary_heat_J=np.asarray(integrated_hour_J),
     )
+
+
+def trapezoid_reference(model, hours, modes, shadow, initial, first=0, initial_switch=None, power=None, step=60, theta=.5):
+    if step <= 0 or 3600 % step:
+        raise ValueError("Use a time step that divides one hour.")
+    if len(hours) != len(modes):
+        raise ValueError("The duty cycle and heater schedule have different lengths.")
+    if theta not in (.5, 1.):
+        raise ValueError("Use theta=0.5 for trapezoidal integration or theta=1 for backward Euler.")
+    rover = model.rover
+    available = model.power_W if power is None else power
+    t = initial.copy()
+    state = model.initial_switch() if initial_switch is None else initial_switch
+    samples, switches = [t.copy()], [state]
+    minimum, maximum, energies, peaks, max_step_rates = [], [], [], [], []
+    indices = np.diag_indices(rover.size)
+    cap_over_dt = rover.capacity / step
+    heat = np.zeros(rover.size)
+    closure = integrated = 0.
+    shadow_ready = None
+    lead_start = shadow.start - model.control["lead_hours"]
+
+    for i, (hour, mode) in enumerate(zip(hours, modes), first):
+        boundary = rover.forcing(hour)
+        rates = rover.residual(t, boundary)
+        external = rover.external(t, boundary)
+        if abs(rates.sum() - external) > 1e-8:
+            raise RuntimeError("Internal heat flows must sum to zero over the rover.")
+        hour_min, hour_max = t.copy(), t.copy()
+        energy = np.zeros(len(model.corners))
+        bank_peak = 0.
+        max_step_rate = np.zeros(rover.size)
+        for substep in range(3600 // step):
+            state = model.switch(t, state, mode, available)
+            heat[model.gearboxes] = state.delivered_W
+
+            def residual(next_t):
+                return (cap_over_dt * (next_t-t) - (1-theta)*rates
+                        - theta*rover.residual(next_t, boundary) - heat)
+
+            def jacobian(next_t):
+                slope = -theta * rover.jacobian(next_t)
+                slope[indices] += cap_over_dt
+                return slope
+
+            advanced = damped_newton(residual, jacobian, t, hour.utc.isoformat()).state_K
+            next_external = rover.external(advanced, boundary)
+            next_rates = rover.residual(advanced, boundary)
+            bank_W = float(state.delivered_W.sum())
+            boundary_work_J = ((1-theta)*external + theta*next_external + bank_W) * step
+            stored_J = float(rover.capacity @ (advanced - t))
+            closure = max(closure, abs(stored_J - boundary_work_J) / step)
+            integrated += boundary_work_J
+            energy += state.delivered_W * (step / 3600.)
+            bank_peak = max(bank_peak, bank_W)
+            max_step_rate = np.maximum(max_step_rate, np.abs(advanced-t)*60./step)
+            if shadow_ready is None and lead_start <= i < shadow.start and model.drive_temperature_eligible(t):
+                shadow_ready = i + substep * step / 3600.
+            t, external = advanced, next_external
+            rates = next_rates
+            hour_min = np.minimum(hour_min, t)
+            hour_max = np.maximum(hour_max, t)
+
+        samples.append(t.copy())
+        switches.append(state)
+        minimum.append(hour_min)
+        maximum.append(hour_max)
+        energies.append(energy)
+        peaks.append(bank_peak)
+        max_step_rates.append(max_step_rate)
+    if closure > 1.25e-6:
+        raise RuntimeError(f"Whole-rover discrete energy discrepancy {closure:.3e} W.")
+    net = float(rover.capacity @ (t-initial)) - integrated
+    return Trace(first, np.asarray(samples), switches, np.asarray(minimum), np.asarray(maximum),
+                 np.asarray(energies), np.asarray(peaks), closure, net, shadow_ready, available,
+                 np.asarray(max_step_rates))
+
+
+def rk4_without_heaters(model, hours, initial_K):
+    """Independent 20 s RK4 spot check at identical fixed heat input (zero heater watts)."""
+    rover = model.rover
+    step = 20.
+    t = initial_K.copy()
+    for hour in hours:
+        force = rover.forcing(hour)
+
+        def rhs(temperature):
+            return rover.residual(temperature, force) / rover.capacity
+
+        for _ in range(180):
+            k1 = rhs(t)
+            k2 = rhs(t+step*k1/2)
+            k3 = rhs(t+step*k2/2)
+            k4 = rhs(t+step*k3)
+            t += step*(k1+2*k2+2*k3+k4)/6
+    return t
+
+
+def verify_integration(cases, traces, shadow, step, method):
+    case = cases[0]
+    trace = traces[case.name]
+    model = case.model
+    dark = case.hours[shadow]
+    modes = case.modes[shadow]
+    entry = trace.states_K[shadow.start]
+    zeropower = trajectory(model, dark, modes, shadow, entry,
+                                    first=shadow.start, power=0., step=step, method=method)
+    explicit = rk4_without_heaters(model, dark, entry)
+    rk_delta = norm_inf(explicit - zeropower.states_K[-1])
+    if rk_delta > .005:
+        raise RuntimeError(f"Independent RK4 and SciPy shadow checks differ by {rk_delta:.3g} K.")
+    pre = shadow.start - model.control["lead_hours"]
+    sl = slice(pre, shadow.stop)
+    initial = trace.states_K[pre]
+    switch = trace.switch_state[pre]
+    refined = trajectory(
+        model, case.hours[sl], case.modes[sl], shadow, initial, first=pre, initial_switch=switch,
+        step=step//2, method=method,
+    )
+    trapezoid = trapezoid_reference(
+        model, case.hours[sl], case.modes[sl], shadow, initial, first=pre, initial_switch=switch, step=step,
+    )
+    low_bus = next(case for case in cases if case.name == "cold_survival_40K_low_bus")
+    refined_low_bus = trajectory(
+        low_bus.model, low_bus.hours, low_bus.modes, shadow, initial, first=pre, initial_switch=switch,
+        power=low_bus.power_W, step=step//2, method=method,
+    )
+    low_bus_motor_C = float(refined_low_bus.minimum_K[:, model.motors].min()-K0)
+    finer_min = refined.minimum_K[shadow.start-pre:].min(axis=0)
+    base_min = trace.minimum_K[shadow].min(axis=0)
+    near_floor = np.array(model.motors + model.gearboxes)
+    legacy_min = trapezoid.minimum_K[shadow.start-pre:].min(axis=0)
+    return {
+        "rk4_20s_vs_scipy_passive_shadow_exit_difference_K": rk_delta,
+        "halved_control_interval_shadow_MG_minimum_difference_K": norm_inf((finer_min-base_min)[near_floor]),
+        "halved_control_interval_preheat_and_shadow_energy_delta_Wh": float(
+            refined.patch_Wh.sum()-trace.patch_Wh[sl].sum()),
+        "numpy_trapezoid_vs_scipy_shadow_MG_minimum_difference_K": norm_inf((legacy_min-base_min)[near_floor]),
+        "numpy_trapezoid_minus_scipy_preheat_and_shadow_energy_Wh": float(
+            trapezoid.patch_Wh.sum()-trace.patch_Wh[sl].sum()),
+        "40K_low_bus_motor_minimum_at_halved_control_interval_C": low_bus_motor_C,
+        "40K_low_bus_motor_cold_margin_at_halved_control_interval_C": (
+            low_bus_motor_C-model.config["limits_C"]["motor_survival_min"]),
+    }

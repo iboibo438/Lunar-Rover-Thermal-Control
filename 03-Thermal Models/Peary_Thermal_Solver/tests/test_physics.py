@@ -8,18 +8,21 @@ import unittest
 import numpy as np
 from scipy.integrate import quad, solve_ivp
 
-from peary_v06 import INPUTS, active, deployment, v04
-from conductance import Branch
-from thermal_reporting import Snapshot
+from model import geometry, heater_control, initial_conditions, mobility_network
+from model.constants import B, C, E, R, SIGMA, W
+from model.inputs import INPUTS
+from model.interfaces import Branch
+from model.thermal_network import Network
+from reports.thermal import Snapshot
 
 
 class PhysicsChecks(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.model, cls.hours, cls.shadow, cls.ground_emittance = active.setup()
+        cls.model, cls.hours, cls.shadow, cls.ground_emittance = heater_control.setup()
         cls.rover = cls.model.rover
         cls.base = cls.rover.base
-        cls.start = deployment.prepare(
+        cls.start = initial_conditions.prepare(
             cls.model, cls.hours, INPUTS / "deployment_temperatures.json"
         ).state_K
 
@@ -45,29 +48,29 @@ class PhysicsChecks(unittest.TestCase):
                         replace(valid, **{field: coefficient}).register_row()
 
     def test_invalid_capacity_and_optics_fail_early(self):
-        geometry = self.base.geo
+        base_geometry = self.base.geo
         cfg = self.rover.cfg
         for property_name, value in (("mass_kg", -2.), ("cp_J_kgK", float("inf"))):
             changed = deepcopy(cfg)
             changed["node_properties"]["motor"][property_name] = value
             with self.assertRaisesRegex(ValueError, "specific heat"):
-                active.v05.Rover(geometry, self.rover.vcfg, changed, self.rover.housing_eff)
+                mobility_network.Rover(base_geometry, self.rover.vcfg, changed, self.rover.housing_eff)
         changed = deepcopy(cfg)
         changed["screening"]["housing_sun_visibility"] = 1.2
         with self.assertRaisesRegex(ValueError, "housing_sun_visibility"):
-            active.v05.Rover(geometry, self.rover.vcfg, changed, self.rover.housing_eff)
+            mobility_network.Rover(base_geometry, self.rover.vcfg, changed, self.rover.housing_eff)
         with self.assertRaisesRegex(ValueError, "effective emittance"):
-            active.v05.Rover(geometry, self.rover.vcfg, cfg, float("nan"))
+            mobility_network.Rover(base_geometry, self.rover.vcfg, cfg, float("nan"))
         optics = {**self.rover.vcfg, "array_back_absorptance": float("nan")}
         with self.assertRaisesRegex(ValueError, "Optical properties"):
-            v04.read_geometry(INPUTS / "ROVER_GEOMETRY_Peary_2028_v06.xlsx", optics)
+            geometry.read_geometry(INPUTS / "ROVER_GEOMETRY_Peary_2028_v06.xlsx", optics)
 
     def test_storage_and_adiabatic_conduction(self):
         capacity = np.array([200., 300.])
         start = np.array([300., 200.])
         g = 5.
         matrix = np.zeros((2, 2))
-        v04.Network.add_edge(matrix, 0, 1, g)
+        Network.add_edge(matrix, 0, 1, g)
         np.testing.assert_array_equal(matrix.sum(axis=0), [0., 0.])
         np.testing.assert_array_equal(matrix @ start, [-500., 500.])
         sol = solve_ivp(
@@ -81,12 +84,12 @@ class PhysicsChecks(unittest.TestCase):
 
     def test_isothermal_dark_equilibrium_and_deployment(self):
         base_config = {**self.rover.vcfg, "deep_space_K": 200.}
-        rover = active.v05.Rover(self.base.geo, base_config, self.rover.cfg, self.rover.housing_eff)
+        rover = mobility_network.Rover(self.base.geo, base_config, self.rover.cfg, self.rover.housing_eff)
         uniform = np.full(rover.size, 200.)
         dark = self.hours[self.shadow.start]
         dark = replace(
             dark, loads_W=np.zeros_like(dark.loads_W), beam_W_m2=0.,
-            terrain_K=200., terrain_ir_exitance_W_m2=v04.SIGMA * 200. ** 4,
+            terrain_K=200., terrain_ir_exitance_W_m2=SIGMA * 200. ** 4,
             terrain_albedo_exitance_W_m2=0.,
         )
         forcing = rover.forcing(dark)
@@ -95,8 +98,8 @@ class PhysicsChecks(unittest.TestCase):
         self.assertAlmostEqual(rover.external(uniform, forcing), 0., places=11)
         self.assertTrue(np.all(self.start > 0.))
         # Warm-bay components were prepared from the steady standby drops.
-        self.assertAlmostEqual(self.start[v04.B] - self.start[v04.W], 10 / 5, places=12)
-        self.assertAlmostEqual(self.start[v04.E] - self.start[v04.W], 40 / 15, places=12)
+        self.assertAlmostEqual(self.start[B] - self.start[W], 10 / 5, places=12)
+        self.assertAlmostEqual(self.start[E] - self.start[W], 40 / 15, places=12)
         np.testing.assert_allclose(
             self.model.patch_temperature(self.start, np.full(4, 20.)) - self.start[self.model.gearboxes],
             20 * (0.000127 / (0.2 * 0.040 * 0.045)), atol=1e-12,
@@ -156,7 +159,7 @@ class PhysicsChecks(unittest.TestCase):
             forcing = r.forcing(hour)
             q = r.residual(self.start, forcing)
             self.assertAlmostEqual(float(q.sum()), r.external(self.start, forcing), places=10)
-            self.assertAlmostEqual(forcing.drive_load_W.sum(), hour.loads_W[v04.C], places=13)
+            self.assertAlmostEqual(forcing.drive_load_W.sum(), hour.loads_W[C], places=13)
             ledger = r.directed_losses(self.start, forcing)
             surfaces = {face["surface"]: face for face in Snapshot(
                 self.model, hour, self.start, np.zeros(4)
@@ -166,7 +169,7 @@ class PhysicsChecks(unittest.TestCase):
                 for family in "MG":
                     i = indices[family]
                     expected = r.exposed_area[i] * r.gs["bare_MG_emissivity"] * (
-                        v04.SIGMA * self.start[i] ** 4 - 0.5 * (ground + space)
+                        SIGMA * self.start[i] ** 4 - 0.5 * (ground + space)
                     )
                     self.assertAlmostEqual(ledger[corner, f"{family}-bare IR out"], expected, places=12)
                     face = surfaces[r.names[i] + "_exposed"]
@@ -185,7 +188,7 @@ class PhysicsChecks(unittest.TestCase):
         for warm_K, rad_K in ((290., 230.), (298., 230.), (315., 230.), (298., 318.)):
             with self.subTest(warm_K=warm_K, rad_K=rad_K):
                 t = self.start.copy()
-                t[[v04.W, v04.R]] = [warm_K, rad_K]
+                t[[W, R]] = [warm_K, rad_K]
                 central_derivative = np.column_stack([
                     (r.residual(t + h, forcing) - r.residual(t - h, forcing)) / (2 * 0.001)
                     for h in steps

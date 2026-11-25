@@ -1,0 +1,23 @@
+﻿node,mass_kg,cp_J_kgK,mass_times_cp_J_K,model_capacity_J_K,source
+B,31.33,1000.0,31330.0,31330.0,8. Rover Geometry & Nodes!C16:D16; 10. Thermal Network!E6
+E,9.75,900.0,8775.0,8775.0,8. Rover Geometry & Nodes!C17:D17; 10. Thermal Network!E7
+W,17.67,940.0,16609.800000000003,16609.8,8. Rover Geometry & Nodes!C18:D18; 10. Thermal Network!E8
+R,1.52,940.0,1428.8,1428.8,8. Rover Geometry & Nodes!C19:D19; 10. Thermal Network!E9
+C,24.8,940.0,23312.0,23312.0,8. Rover Geometry & Nodes!C20:D20; 10. Thermal Network!E10
+A,6.24,900.0,5616.0,5616.0,8. Rover Geometry & Nodes!C21:D21; 10. Thermal Network!E11
+M_front_left,2.6,700,1820.0,1820.0,mobility_inputs.json: node_properties.motor
+G_front_left,2,600,1200,1200.0,mobility_inputs.json: node_properties.gearbox
+S_front_left,1.6,900,1440.0,1440.0,mobility_inputs.json: node_properties.suspension
+T_front_left,8,900,7200,7200.0,mobility_inputs.json: node_properties.wheel
+M_front_right,2.6,700,1820.0,1820.0,mobility_inputs.json: node_properties.motor
+G_front_right,2,600,1200,1200.0,mobility_inputs.json: node_properties.gearbox
+S_front_right,1.6,900,1440.0,1440.0,mobility_inputs.json: node_properties.suspension
+T_front_right,8,900,7200,7200.0,mobility_inputs.json: node_properties.wheel
+M_rear_left,2.6,700,1820.0,1820.0,mobility_inputs.json: node_properties.motor
+G_rear_left,2,600,1200,1200.0,mobility_inputs.json: node_properties.gearbox
+S_rear_left,1.6,900,1440.0,1440.0,mobility_inputs.json: node_properties.suspension
+T_rear_left,8,900,7200,7200.0,mobility_inputs.json: node_properties.wheel
+M_rear_right,2.6,700,1820.0,1820.0,mobility_inputs.json: node_properties.motor
+G_rear_right,2,600,1200,1200.0,mobility_inputs.json: node_properties.gearbox
+S_rear_right,1.6,900,1440.0,1440.0,mobility_inputs.json: node_properties.suspension
+T_rear_right,8,900,7200,7200.0,mobility_inputs.json: node_properties.wheel

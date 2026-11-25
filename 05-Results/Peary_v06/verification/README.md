@@ -16,4 +16,4 @@ The nominal 360-hour run passes all 38 component-level temperature range checks,
 
 The nominal table also contains an admitted-drive operating-range assessment for each housing. Five items remain unverified in the full CSV, including actual charging, minimum-bus heater power, usable pack energy and cutoff hardware, mobility hardware qualification, and mast/drill temperatures. These items require hardware or power-system data.
 
-The [standalone archive](../../../03-Thermal%20Models/Peary_v06_Updated_Mobility_Limits.zip) contains the full solver outputs. The [case matrix](../case_matrix.csv) records the model conditions and calculation cases.
+The [standalone archive](../../../03-Thermal%20Models/Peary_Thermal_Solver.zip) contains the full solver outputs. The [case matrix](../case_matrix.csv) records the model conditions and calculation cases.

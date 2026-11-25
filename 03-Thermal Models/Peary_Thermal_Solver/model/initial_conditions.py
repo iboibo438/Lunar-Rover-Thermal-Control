@@ -4,11 +4,8 @@ from dataclasses import dataclass
 
 import numpy as np
 
-import peary_heaters as active
-
-
-v04 = active.v04
-K0 = active.K0
+from .constants import B, E, K0, W
+from .inputs import read_json
 
 
 @dataclass(frozen=True)
@@ -21,7 +18,7 @@ class Deployment:
 
 
 def prepare(model, hours, path):
-    settings = active.read_json(path)
+    settings = read_json(path)
     starts = settings["temperature_C"].copy()
     rover = model.rover
     standby = next((hour for hour in hours if hour.mode == "standby"), None)
@@ -29,10 +26,10 @@ def prepare(model, hours, path):
         raise ValueError("The hour-zero battery and electronics estimates require the workbook standby loads.")
 
     # Both protected nodes have a single conductive path to the warm box.
-    standby_loads_W = {rover.names[i]: float(standby.loads_W[i]) for i in (v04.B, v04.E)}
-    for i in (v04.B, v04.E):
+    standby_loads_W = {rover.names[i]: float(standby.loads_W[i]) for i in (B, E)}
+    for i in (B, E):
         name = rover.names[i]
-        starts[name] = starts["W"] + standby_loads_W[name] / rover.linear[i, v04.W]
+        starts[name] = starts["W"] + standby_loads_W[name] / rover.linear[i, W]
     state_K = K0 + np.asarray([starts[name.split("_", 1)[0]] for name in rover.names], dtype=float)
     if not np.all(np.isfinite(state_K)) or np.any(state_K <= 0.):
         raise ValueError("All deployment temperatures must be finite and above absolute zero.")

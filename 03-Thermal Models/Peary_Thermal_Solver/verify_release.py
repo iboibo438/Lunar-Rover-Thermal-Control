@@ -10,7 +10,7 @@ import platform
 
 import numpy as np
 
-from peary_v06 import active
+from model.inputs import illumination_path, project_input
 
 
 def csv_rows(path):
@@ -75,8 +75,8 @@ def main():
         signed_error = sum(float(r["signed_residual_J"]) for r in energies if r["case"] == key)
         np.testing.assert_allclose(signed_error, case["integrated_energy_residual_J"], atol=1e-6, rtol=0)
     sources = {source.name: source for source in (root/"inputs").iterdir() if source.is_file()}
-    illumination = active.illumination_path()
-    requirements = active.project_input(
+    illumination = illumination_path()
+    requirements = project_input(
         "Peary_2028_Mission_Definition_and_Thermal_Requirements_v06.docx", "01-Mission Definition"
     )
     sources.update({path.name: path for path in (illumination, requirements)})
@@ -86,7 +86,8 @@ def main():
         assert checksum == sha256((args.baseline_inputs/name).read_bytes()).hexdigest()
         inputs[name] = checksum
     assert set(inputs) == {f.name for f in args.baseline_inputs.iterdir() if f.is_file()}
-    scripts = [*root.glob("*.py"), *root.glob("model/**/*.py")]
+    scripts = [*root.glob("*.py"), *root.glob("model/**/*.py"),
+               *root.glob("reports/**/*.py"), *root.glob("tests/**/*.py")]
     doc = {
         "python": platform.python_version(),
         "solvers": default[0]["solvers"],

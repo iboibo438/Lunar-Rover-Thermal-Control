@@ -7,7 +7,9 @@ import re
 import numpy as np
 from openpyxl import load_workbook
 
-from thermal_reporting import K0, v04
+from model.constants import A, B, K0
+
+from .csv_output import write_csv
 
 
 def workbook_panel_and_pack_limits(path):
@@ -104,7 +106,7 @@ def component_checks(cases, traces, geometry_path, prepared, shadow, case_matrix
                           None, case_matrix["safe_design_ceiling_C"], all_hours)
                          for i, node in enumerate(rover.names))
         if case.name.startswith("cold_survival_"):
-            tests.append(("B", v04.B, "C-SURV battery cold target", matrix,
+            tests.append(("B", B, "C-SURV battery cold target", matrix,
                           case_matrix["shadow_design_target_C"], None, shadow_hours))
             yield check_row(case.name, "Four-patch bank", "Shadow energy versus reference allocation",
                             "Matrix J7 and Geometry & Nodes B16 reference capacity", "Wh",
@@ -119,9 +121,9 @@ def component_checks(cases, traces, geometry_path, prepared, shadow, case_matrix
             for event, index in (("entry", i), ("exit", j)):
                 if 0 <= index < len(case.hours):
                     yield check_row(case.name, "A", f"Array rate at shadow {event}", matrix, "°C/min",
-                                    maximum=float(trace.maximum_step_rate_K_min[index, v04.A]),
+                                    maximum=float(trace.maximum_step_rate_K_min[index, A]),
                                     high=rate_limit, first_interval=index+case.first
-                                    if trace.maximum_step_rate_K_min[index, v04.A] > rate_limit else None)
+                                    if trace.maximum_step_rate_K_min[index, A] > rate_limit else None)
         if operating.any() and case.enforce_drive:
             yield check_row(case.name, "Drive system", "Requested drive time inhibited by thermal interlock",
                             tdr, "h", maximum=float(trace.drive_blocked_seconds.sum()/3600), high=0)
@@ -179,9 +181,9 @@ def compare_rows(baseline, current, cases):
 
 def write_validation(output, cases, traces, geometry_path, prepared, shadow, case_matrix, baseline=None):
     checks = component_checks(cases, traces, geometry_path, prepared, shadow, case_matrix)
-    v04.write_csv(output/"component_pass_fail.csv", checks)
-    v04.write_csv(output/"energy_balance_hourly.csv", energy_rows(cases, traces))
+    write_csv(output/"component_pass_fail.csv", checks)
+    write_csv(output/"energy_balance_hourly.csv", energy_rows(cases, traces))
     if baseline:
         with (output/"temperature_margins.csv").open(encoding="utf-8-sig", newline="") as stream:
             current = list(DictReader(stream))
-        v04.write_csv(output/"before_after_temperatures.csv", compare_rows(baseline, current, cases))
+        write_csv(output/"before_after_temperatures.csv", compare_rows(baseline, current, cases))

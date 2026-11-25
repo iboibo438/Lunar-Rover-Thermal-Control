@@ -5,11 +5,13 @@ from pathlib import Path
 
 import numpy as np
 
-import peary_v06 as peary
+from model import heater_control, initial_conditions, mission_cases, transient
+from model.constants import K0
+from model.inputs import INPUTS
 
 
 def minimum_c(state, nodes):
-    return float(np.min(state[..., nodes])-peary.K0)
+    return float(np.min(state[..., nodes])-K0)
 
 
 def latch_vector(values):
@@ -17,12 +19,12 @@ def latch_vector(values):
 
 
 def compare_cadences():
-    model, hours, shadow, emittance = peary.active.setup()
-    basis = peary.read_case_matrix()
-    cases = {case.name: case for case in peary.build_cases(model, hours, shadow, emittance, basis)}
+    model, hours, shadow, emittance = heater_control.setup()
+    basis = mission_cases.read_case_matrix()
+    cases = {case.name: case for case in mission_cases.build_cases(model, hours, shadow, emittance, basis)}
     mission = cases["mission_nominal"]
     low_bus = cases["cold_survival_40K_low_bus"]
-    state_K = peary.deployment.prepare(model, hours, peary.INPUTS/"deployment_temperatures.json").state_K
+    state_K = initial_conditions.prepare(model, hours, INPUTS/"deployment_temperatures.json").state_K
     first = low_bus.first
     shadow_entry = shadow.start-first
     lead = slice(0, shadow_entry)
@@ -31,7 +33,7 @@ def compare_cadences():
     rows = []
     print(f"Replaying nominal history through h{first}", flush=True)
     for history_s in (60, 30):
-        history = peary.numerical.trajectory(
+        history = transient.trajectory(
             mission.model, mission.hours[:first], mission.modes[:first], shadow, state_K,
             power=mission.power_W, step=history_s, enforce_drive=mission.enforce_drive
         )
@@ -42,7 +44,7 @@ def compare_cadences():
               f"G {minimum_c(initial, model.gearboxes):.6f} C, T {minimum_c(initial, model.wheels):.6f} C, "
               f"prior latch {latch_vector(latch.thermostat)}", flush=True)
         for stress_s in (60, 30, 15):
-            stress = peary.numerical.trajectory(
+            stress = transient.trajectory(
                 low_bus.model, low_bus.hours, low_bus.modes, shadow, initial,
                 first=first, initial_switch=latch, power=low_bus.power_W, step=stress_s,
                 enforce_drive=low_bus.enforce_drive
@@ -54,7 +56,7 @@ def compare_cadences():
             less_than_full = np.flatnonzero(shadow_bank_Wh < full_bank_W-1e-9)
             full_suffix_start = int(less_than_full[-1])+1 if less_than_full.size else 0
             shadow_worst = stress.minimum_K[exposure][:, model.motors].min(axis=1)
-            motor_min_C = float(shadow_worst.min()-peary.K0)
+            motor_min_C = float(shadow_worst.min()-K0)
             print(f"{history_s:>2} s history, {stress_s:>2} s stress: h{shadow.start} "
                   f"M/G {minimum_c(entry_K, model.motors):.4f}/"
                   f"{minimum_c(entry_K, model.gearboxes):.4f} C, motor minimum {motor_min_C:.6f} C, "
@@ -90,8 +92,8 @@ def compare_cadences():
                 "shadow_motor_min_C": motor_min_C,
                 "shadow_gearbox_min_C": minimum_c(stress.minimum_K[exposure], model.gearboxes),
                 "first_shadow_hour_containing_motor_min": shadow.start+int(shadow_worst.argmin()),
-                "h336_front_left_motor_C": float(stress.states_K[-1, nodes["M"]]-peary.K0),
-                "h336_front_left_gearbox_C": float(stress.states_K[-1, nodes["G"]]-peary.K0),
+                "h336_front_left_motor_C": float(stress.states_K[-1, nodes["M"]]-K0),
+                "h336_front_left_gearbox_C": float(stress.states_K[-1, nodes["G"]]-K0),
                 "largest_step_energy_residual_W": stress.first_law_W,
             })
     return rows

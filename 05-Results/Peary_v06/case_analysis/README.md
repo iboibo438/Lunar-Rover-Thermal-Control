@@ -45,4 +45,4 @@ The model switches the solar forcing using hourly observations. The rate exceeda
 
 ![Signed solar, infrared, heater and conductive heat flows through preheat, shadow and sunlight recovery](thermal_heat_flows.png)
 
-The CSVs on this page report hourly snapshots. The extrema in the tables use the solver’s finer sampling grid. The [standalone ZIP](../../../03-Thermal%20Models/Peary_v06_Updated_Mobility_Limits.zip) includes the complete raw results.
+The CSVs on this page report hourly snapshots. The extrema in the tables use the solver’s finer sampling grid. The [standalone ZIP](../../../03-Thermal%20Models/Peary_Thermal_Solver.zip) includes the complete raw results.

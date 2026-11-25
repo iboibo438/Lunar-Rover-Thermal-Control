@@ -29,4 +29,4 @@ The nominal array temperature stays within its range. Its modeled rate of change
 - [Case definitions](case_matrix.csv) and [solver summary](summary.json)
 - [Hourly energy-balance residuals](energy_balance_hourly.csv)
 
-The [updated solver ZIP](../../03-Thermal%20Models/Peary_v06_Updated_Mobility_Limits.zip) includes the full generated outputs. The [solver instructions](../../03-Thermal%20Models/Peary_v06_Thermal_Solver/README.md) reproduce them.
+The [updated solver ZIP](../../03-Thermal%20Models/Peary_Thermal_Solver.zip) includes the full generated outputs. The [solver instructions](../../03-Thermal%20Models/Peary_Thermal_Solver/README.md) reproduce them.

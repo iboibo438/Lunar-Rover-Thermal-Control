@@ -1,4 +1,5 @@
-"""Per-corner mobility conductances from the v0.5 CAD dimensions and declared assumptions."""
+"""Thermal path geometry, contact resistance, and series/parallel conductances."""
+
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -92,42 +93,3 @@ def build_branches(cfg, contact_scale=1.) -> list[Branch]:
                "regolith",None,other["regolith_spreading_K_W_per_wheel"],
                "Contact and spreading assumed to reproduce v0.4 0.8 W/K over four wheels.")
     ]
-
-
-def exposed_geometry(cfg):
-    """Make the optics assumptions explicit and use the same metal area in both cases."""
-    g=cfg["geometry_mm"]
-    s=cfg["screening"]
-    mm_to_m2=1e-6
-    arm_points=[[g["pivot_x"],g["pivot_z"]],*g["arm_waypoints_xz"]]
-    arm_length=sum(dist(a,b) for a,b in zip(arm_points,arm_points[1:]))
-    bar=g["support_bar_y"][1]-g["support_bar_y"][0]
-    bw,bh=g["support_bar_width"],g["support_bar_height"]
-    carrier_length=g["wheel_bearing_y"][1]-g["carrier_y"][0]
-    # Gross local suspension silhouette area proxy, distributed out of legacy 2 m² C + S area.
-    a_s=(2*pi*g["arm_radius"]*arm_length+2*(bar*bw+bar*bh+bw*bh)
-         +2*pi*g["carrier_outer_radius"]*carrier_length+2*24*53)*mm_to_m2
-    a_c=s["legacy_chassis_and_suspension_area_m2"]-4*a_s
-
-    housing={}
-    for family,end_a,end_b,occupied_a,occupied_b in [
-        ("motor",g["motor_inner_cap_open_radius"],g["coupling_cap_open_radius"],0.,g["coupling_outer_radius"]),
-        ("gearbox",g["coupling_cap_open_radius"],g["gear_output_cap_open_radius"],
-         g["coupling_outer_radius"],g["drive_output_radius"]),
-    ]:
-        r=g[family+"_radius"]
-        lo,hi=g[family+"_y"]
-        length=hi-lo
-        thick=g["blanket_display_thickness"]
-        metal_area=(2*pi*r*length+2*pi*r*r-pi*(occupied_a*occupied_a+occupied_b*occupied_b))*mm_to_m2
-        opening=(g["foot_opening_width"]*g["foot_opening_length"]
-                 +pi*(end_a**2-occupied_a**2+end_b**2-occupied_b**2))*mm_to_m2
-        outer_radius=r+thick
-        area_outer=(2*pi*outer_radius*(length+2*thick)+2*pi*outer_radius**2
-                    -pi*(end_a**2+end_b**2)-g["foot_opening_width"]*g["foot_opening_length"])*mm_to_m2
-        if not 0<opening<metal_area:
-            raise ValueError("Invalid housing blanket coverage")
-        housing[family]={"metal_area_m2":metal_area,"bare_opening_m2":opening,
-                         "covered_metal_m2":metal_area-opening,"blanket_outer_m2":area_outer,
-                         "radius_mm":r,"length_mm":length}
-    return a_c,a_s,housing

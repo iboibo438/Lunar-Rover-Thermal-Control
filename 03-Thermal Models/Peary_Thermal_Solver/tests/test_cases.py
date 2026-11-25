@@ -5,17 +5,18 @@ import unittest
 
 import numpy as np
 
-import peary_v06 as p
+from model import heater_control, initial_conditions, mission_cases
+from model.inputs import INPUTS
 
 
 class CaseForcingTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        model, cls.hours, cls.shadow, cls.ground_emissivity = p.active.setup()
-        cls.basis = p.read_case_matrix()
+        model, cls.hours, cls.shadow, cls.ground_emissivity = heater_control.setup()
+        cls.basis = mission_cases.read_case_matrix()
         cls.cases = {
             case.name: case for case in
-            p.build_cases(model, cls.hours, cls.shadow, cls.ground_emissivity, cls.basis)
+            mission_cases.build_cases(model, cls.hours, cls.shadow, cls.ground_emissivity, cls.basis)
         }
 
     def assert_optics(self, case, alpha, epsilon):
@@ -117,7 +118,7 @@ class CaseForcingTests(unittest.TestCase):
 
     def test_wheel_and_suspension_use_separate_survival_floors(self):
         nominal = self.cases["mission_nominal"]
-        prepared = p.deployment.prepare(nominal.model, self.hours, p.INPUTS/"deployment_temperatures.json")
+        prepared = initial_conditions.prepare(nominal.model, self.hours, INPUTS/"deployment_temperatures.json")
         self.assertEqual(prepared.limits_C["T"], (-200., 120.))
         self.assertEqual(prepared.limits_C["S"], (-180., 120.))
 

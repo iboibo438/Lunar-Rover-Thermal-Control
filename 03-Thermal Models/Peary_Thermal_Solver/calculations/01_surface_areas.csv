@@ -1,0 +1,42 @@
+﻿surface,dimension_1_mm,dimension_2_mm,area_m2,solar_absorptance,IR_emittance,F_ground,F_space,F_rover_total,source
+M_top,1000.0,800.0,0.8,0.4,0.8,0.0,1.0,0.0,"9. CAD Placement!F6,G6"
+M_bottom,1000.0,800.0,0.8,0.4,0.8,1.0,0.0,0.0,"9. CAD Placement!F6,G6"
+M_forward,800.0,600.0,0.48,0.4,0.8,0.5,0.5,0.0,"9. CAD Placement!G6,H6"
+M_aft,800.0,600.0,0.48,0.4,0.8,0.008106569183908952,0.018289457649424357,0.9736039731666667,"9. CAD Placement!G6,H6"
+M_port,1000.0,600.0,0.6,0.4,0.8,0.005593869551640707,0.014258016786692584,0.9801481136616668,"9. CAD Placement!F6,H6"
+M_starboard,1000.0,600.0,0.6,0.4,0.8,0.005593869551640707,0.014258016786692584,0.9801481136616668,"9. CAD Placement!F6,H6"
+R1,500.0,300.0,0.15,0.2,0.86,0.017037086855465844,0.9829629131445341,0.0,"9. CAD Placement!F24,G24"
+R2,500.0,300.0,0.15,0.2,0.86,0.017037086855465844,0.9829629131445341,0.0,"9. CAD Placement!F25,G25"
+R3,500.0,300.0,0.15,0.2,0.86,0.017037086855465844,0.9829629131445341,0.0,"9. CAD Placement!F26,G26"
+R4,500.0,300.0,0.15,0.2,0.86,0.017037086855465844,0.9829629131445341,0.0,"9. CAD Placement!F27,G27"
+A_port_front,1000.0,800.0,0.8,0.85,0.85,0.5,0.5,0.0,"9. CAD Placement!F17,H17"
+A_starboard_front,1000.0,800.0,0.8,0.85,0.85,0.5,0.5,0.0,"9. CAD Placement!F17,H17"
+A_aft_front,800.0,1000.0,0.8,0.85,0.85,0.5,0.5,0.0,"9. CAD Placement!G18,H18"
+A_port_back,1000.0,800.0,0.8,0.3,0.85,0.13569351258999385,0.12919540216375613,0.73511108524625,"9. CAD Placement!F17,H17"
+A_starboard_back,1000.0,800.0,0.8,0.3,0.85,0.13569351258999385,0.12919540216375613,0.73511108524625,"9. CAD Placement!F17,H17"
+A_aft_back,800.0,1000.0,0.8,0.3,0.85,0.21097367458944577,0.20486394151055431,0.5841623839,"9. CAD Placement!G18,H18"
+C_group,,,1.7142308633019938,0.3,0.8,0.5,0.5,0.0,mobility_inputs.json: chassis proxy area after suspension allocation
+M_front_left_exposed,,,0.001347221195188726,0.3,0.6999999999999998,0.5,0.5,0.0,mobility_inputs.json: corner geometry and exposed-area assumptions
+MLI_M_front_left,,,0.04459542977090841,0.25,0.1,0.5,0.5,0.0,mobility_inputs.json: corner geometry and exposed-area assumptions
+G_front_left_exposed,,,0.001334654824574367,0.3,0.7000000000000001,0.5,0.5,0.0,mobility_inputs.json: corner geometry and exposed-area assumptions
+MLI_G_front_left,,,0.03871436832338831,0.25,0.1,0.5,0.5,0.0,mobility_inputs.json: corner geometry and exposed-area assumptions
+S_front_left_exposed,,,0.07144228417450155,0.3,0.8,0.5,0.5,0.0,mobility_inputs.json: corner geometry and exposed-area assumptions
+T_front_left_exposed,,,0.6,0.3,0.8,0.5,0.5,0.0,mobility_inputs.json: corner geometry and exposed-area assumptions
+M_front_right_exposed,,,0.001347221195188726,0.3,0.6999999999999998,0.5,0.5,0.0,mobility_inputs.json: corner geometry and exposed-area assumptions
+MLI_M_front_right,,,0.04459542977090841,0.25,0.1,0.5,0.5,0.0,mobility_inputs.json: corner geometry and exposed-area assumptions
+G_front_right_exposed,,,0.001334654824574367,0.3,0.7000000000000001,0.5,0.5,0.0,mobility_inputs.json: corner geometry and exposed-area assumptions
+MLI_G_front_right,,,0.03871436832338831,0.25,0.1,0.5,0.5,0.0,mobility_inputs.json: corner geometry and exposed-area assumptions
+S_front_right_exposed,,,0.07144228417450155,0.3,0.8,0.5,0.5,0.0,mobility_inputs.json: corner geometry and exposed-area assumptions
+T_front_right_exposed,,,0.6,0.3,0.8,0.5,0.5,0.0,mobility_inputs.json: corner geometry and exposed-area assumptions
+M_rear_left_exposed,,,0.001347221195188726,0.3,0.6999999999999998,0.5,0.5,0.0,mobility_inputs.json: corner geometry and exposed-area assumptions
+MLI_M_rear_left,,,0.04459542977090841,0.25,0.1,0.5,0.5,0.0,mobility_inputs.json: corner geometry and exposed-area assumptions
+G_rear_left_exposed,,,0.001334654824574367,0.3,0.7000000000000001,0.5,0.5,0.0,mobility_inputs.json: corner geometry and exposed-area assumptions
+MLI_G_rear_left,,,0.03871436832338831,0.25,0.1,0.5,0.5,0.0,mobility_inputs.json: corner geometry and exposed-area assumptions
+S_rear_left_exposed,,,0.07144228417450155,0.3,0.8,0.5,0.5,0.0,mobility_inputs.json: corner geometry and exposed-area assumptions
+T_rear_left_exposed,,,0.6,0.3,0.8,0.5,0.5,0.0,mobility_inputs.json: corner geometry and exposed-area assumptions
+M_rear_right_exposed,,,0.001347221195188726,0.3,0.6999999999999998,0.5,0.5,0.0,mobility_inputs.json: corner geometry and exposed-area assumptions
+MLI_M_rear_right,,,0.04459542977090841,0.25,0.1,0.5,0.5,0.0,mobility_inputs.json: corner geometry and exposed-area assumptions
+G_rear_right_exposed,,,0.001334654824574367,0.3,0.7000000000000001,0.5,0.5,0.0,mobility_inputs.json: corner geometry and exposed-area assumptions
+MLI_G_rear_right,,,0.03871436832338831,0.25,0.1,0.5,0.5,0.0,mobility_inputs.json: corner geometry and exposed-area assumptions
+S_rear_right_exposed,,,0.07144228417450155,0.3,0.8,0.5,0.5,0.0,mobility_inputs.json: corner geometry and exposed-area assumptions
+T_rear_right_exposed,,,0.6,0.3,0.8,0.5,0.5,0.0,mobility_inputs.json: corner geometry and exposed-area assumptions

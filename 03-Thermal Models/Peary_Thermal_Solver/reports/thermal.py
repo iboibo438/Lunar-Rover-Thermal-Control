@@ -8,13 +8,14 @@ import json
 import numpy as np
 import scipy
 
-import peary_heaters as active
-import scipy_solver as numerical
+from model import steady_state, transient
+from model.constants import A, B, C, E, K0, NODE_NAMES, R, SIGMA, SURFACE_NAMES, W
+from model.environment import without_drive_load
+from model.radiation import view_rows
+from model.steady_state import damped_newton, norm_inf
 
-
-v04 = active.v04
-K0 = active.K0
-SIGMA = v04.SIGMA
+from . import heater_use
+from .csv_output import write_csv
 
 
 class Snapshot:
@@ -33,7 +34,7 @@ class Snapshot:
         self.heaters = model.patch_temperature(temperature, patch_W)
 
     def temperatures(self):
-        warm_names = [name.replace("M_", "MLI_W_", 1) for name in v04.NODE_NAMES[6:]]
+        warm_names = [name.replace("M_", "MLI_W_", 1) for name in NODE_NAMES[6:]]
         outer_names = ["MLI_" + self.rover.names[i] for i in self.outer_indices]
         heater_names = ["H_patch_" + corner for corner in self.model.corners]
         return dict(zip([*self.rover.names, *warm_names, *outer_names, *heater_names],
@@ -57,7 +58,7 @@ class Snapshot:
         ground, space = f.boundary_exitance
         radiosity = base.j_from_t4@(self.base_t**4) + base.j_from_boundary@f.boundary_exitance
         face_load = base.face_loads(self.base_t, f)
-        for i, name in enumerate(v04.SURFACE_NAMES):
+        for i, name in enumerate(SURFACE_NAMES):
             yield {
                 "surface": name, "area_m2": float(base.areas[i]),
                 "T_surface_C": float(self.base_t[base.geo.face_node[i]]-K0),
@@ -131,11 +132,11 @@ class Snapshot:
             yield name, r.names[i], r.names[j], conductance*(self.t[i]-self.t[j])
         yield "W-R valve", "W", "R", base.radiator_flow(self.t)[0]
         for i, coefficient in enumerate(base.mli_k, 6):
-            name = v04.NODE_NAMES[i].replace("M_", "MLI_W_", 1)
-            yield "Warm-box MLI", "W", name, coefficient*(self.t[v04.W]**4-self.base_t[i]**4)
+            name = NODE_NAMES[i].replace("M_", "MLI_W_", 1)
+            yield "Warm-box MLI", "W", name, coefficient*(self.t[W]**4-self.base_t[i]**4)
         face_j = base.j_from_t4@(self.base_t**4) + base.j_from_boundary@self.force.base_forcing.boundary_exitance
         for pair in base.geo.pairs:
-            yield ("Mutual longwave", v04.SURFACE_NAMES[pair.cover], v04.SURFACE_NAMES[pair.back],
+            yield ("Mutual longwave", SURFACE_NAMES[pair.cover], SURFACE_NAMES[pair.back],
                    pair.exchange_area_m2*(face_j[pair.cover]-face_j[pair.back]))
         for corner, link, i, j, conductance in r.branch_indices:
             yield link, r.names[i], r.names[j], conductance*(self.t[i]-self.t[j])
@@ -165,14 +166,14 @@ def verify_jacobian(model, initial):
     def net(t):
         q = rover.linear@t + rover.fourth@(t**4)
         wr = rover.base.radiator_flow(t)[0]
-        q[v04.W] -= wr
-        q[v04.R] += wr
+        q[W] -= wr
+        q[R] += wr
         return q
 
     errors = {}
     for name,w,r in check:
         t = initial.copy()
-        t[v04.W], t[v04.R] = w,r
+        t[W], t[R] = w,r
         numerical = np.column_stack([(net(t+dt)-net(t-dt))/(2e-3) for dt in direction])
         errors[name] = float(np.max(np.abs(numerical-rover.jacobian(t))))
     if max(errors.values()) > 1e-6:
@@ -181,7 +182,7 @@ def verify_jacobian(model, initial):
     expected_K = (20*patch["bond_thickness_mm"]*1e3 /
                   (patch["bond_k_W_mK"]*patch["arc_width_mm"]*patch["axial_length_mm"]))
     model_K = model.patch_temperature(initial, np.full(4,20.)) - initial[model.gearboxes]
-    error = v04.norm_inf(model_K-expected_K)
+    error = norm_inf(model_K-expected_K)
     if error > 1e-9:
         raise RuntimeError("Heater bond fails the independent t/(kA) check.")
     return {"jacobian_fd_max_error_W_K_by_valve_region": errors, "patch_bond_drop_at_20W_K": expected_K,
@@ -227,20 +228,20 @@ def write_steady_cases(output, cases, traces, shadow, initial_K, guess_C=None):
             starting = np.full(r.size, guess_C+K0)
             seed_label = "requested uniform equilibrium guess"
         try:
-            solution, evaluations = numerical.equilibrium(balance, r.jacobian, starting, name)
+            solution, evaluations = steady_state.equilibrium(balance, r.jacobian, starting, name)
         except (RuntimeError,np.linalg.LinAlgError):
             # Use the transient endpoint as a second seed if the equilibrium solver stalls.
             starting = traces[case.name].states_K[-1]
             seed_label = "transient endpoint after the initial guess stalled"
-            solution, evaluations = numerical.equilibrium(balance, r.jacobian, starting, name)
-        reference = v04.damped_newton(balance, r.jacobian, initial_K, name)
-        reference_delta_K = v04.norm_inf(solution.x-reference.state_K)
+            solution, evaluations = steady_state.equilibrium(balance, r.jacobian, starting, name)
+        reference = damped_newton(balance, r.jacobian, initial_K, name)
+        reference_delta_K = norm_inf(solution.x-reference.state_K)
         if reference_delta_K > 1e-4:
             raise RuntimeError(f"{name}: SciPy and the independent Newton solve differ by {reference_delta_K:.3g} K.")
         s = Snapshot(model,hour,solution.x,np.full(4,watts_each))
         node_residuals = s.residuals()
-        residual = v04.norm_inf(node_residuals)
-        if residual > numerical.STEADY_BALANCE_TOL_W:
+        residual = norm_inf(node_residuals)
+        if residual > steady_state.STEADY_BALANCE_TOL_W:
             raise RuntimeError(f"{name}: one of the full network balances exceeds the residual tolerance.")
         temperatures.append({
             "case": name, "boundary_reference_utc": hour.utc.isoformat(), "terrain_K": hour.terrain_K,
@@ -256,10 +257,10 @@ def write_steady_cases(output, cases, traces, shadow, initial_K, guess_C=None):
         balances.extend({"case": name, "node": node, "temperature_C": float(t-K0),
                          "net_node_residual_W": float(q)}
                         for (node,t),q in zip(s.temperatures().items(),node_residuals))
-    v04.write_csv(output/"steady_state_results.csv",temperatures)
-    v04.write_csv(output/"steady_jacobian_W_K.csv",matrices)
-    v04.write_csv(output/"steady_solver_evaluations.csv",history)
-    v04.write_csv(output/"steady_node_balances.csv",balances)
+    write_csv(output/"steady_state_results.csv",temperatures)
+    write_csv(output/"steady_jacobian_W_K.csv",matrices)
+    write_csv(output/"steady_solver_evaluations.csv",history)
+    write_csv(output/"steady_node_balances.csv",balances)
     return temperatures, links
 
 
@@ -271,12 +272,12 @@ def margin_rows(case, trace, deployment_limits_C):
     full = np.full(len(case.hours), True)
     drive = np.asarray(case.modes) == "Drive"
     tests = [
-        ("C exposed chassis", [v04.C], limits["exposed_frame_survival_min"], None, full, "Survival"),
+        ("C exposed chassis", [C], limits["exposed_frame_survival_min"], None, full, "Survival"),
         ("M motors", model.motors, limits["motor_survival_min"], limits["mobility_survival_max"], full, "Survival"),
         ("G gearboxes", model.gearboxes, limits["gearbox_survival_min"], limits["mobility_survival_max"], full, "Survival"),
-        ("B battery", [v04.B], *reference_limits["battery_discharge"], full, "Discharge thermal screen"),
-        ("E protected electronics", [v04.E], *reference_limits["electronics"], full, "Powered"),
-        ("A solar arrays", [v04.A], *reference_limits["solar_array"], full, "Array screening range"),
+        ("B battery", [B], *reference_limits["battery_discharge"], full, "Discharge thermal screen"),
+        ("E protected electronics", [E], *reference_limits["electronics"], full, "Powered"),
+        ("A solar arrays", [A], *reference_limits["solar_array"], full, "Array screening range"),
         ("S suspensions", model.suspension, *deployment_limits_C["S"], full, "Suspension survival"),
         ("T wheels", model.wheels, *deployment_limits_C["T"], full, "Wheel survival"),
     ]
@@ -298,8 +299,8 @@ def margin_rows(case, trace, deployment_limits_C):
 def view_factor_rows(model, hour, initial):
     s = Snapshot(model,hour,initial,np.zeros(4))
     base_r = model.rover.base
-    peers = [f"F_to_{name}" for name in v04.SURFACE_NAMES]
-    for row in v04.view_rows(base_r):
+    peers = [f"F_to_{name}" for name in SURFACE_NAMES]
+    for row in view_rows(base_r):
         yield {"surface": row["face"], "model": "reciprocal face radiosity", "area_m2": row["area_m2"],
                "solar_absorptance": row["solar_absorptance"], "IR_emittance": row["IR_emittance"],
                "F_ground": row["F_ground"], "F_space": row["F_space"], "F_rover_total": row["F_rover_total"],
@@ -316,7 +317,7 @@ def trace_row(case, trace, index, sample, surface_totals):
     following = min(index,len(case.hours)-1)
     h = sample.hour
     base = case.model.rover.base
-    requested_W = float(case.hours[following].loads_W[v04.C])
+    requested_W = float(case.hours[following].loads_W[C])
     on, off = case.model.thresholds(case.modes[following])
     bank_Wh = None if finished else float(trace.patch_Wh[index].sum())
     delivered_minutes = ([None]*4 if finished else
@@ -326,7 +327,7 @@ def trace_row(case, trace, index, sample, surface_totals):
         "utc": (case.hours[0].utc+timedelta(hours=index)).isoformat(),
         "forcing_reference": "last interval at endpoint" if finished else "following hour",
         "terrain_shadow": int(h.shadow), "equipment_mode": h.mode,
-        "requested_drive_W": requested_W, "applied_drive_W": float(h.loads_W[v04.C]),
+        "requested_drive_W": requested_W, "applied_drive_W": float(h.loads_W[C]),
         "next_hour_drive_admitted_min": None if finished else float(trace.drive_admitted_seconds[index]/60),
         "next_hour_drive_blocked_min": None if finished else float(trace.drive_blocked_seconds[index]/60),
         "next_hour_drive_heat_Wh": None if finished else float(trace.drive_dissipation_Wh[index]),
@@ -374,7 +375,7 @@ def write_deployment(output, mission, nominal, prepared):
     switch = model.switch(initial, nominal.switch_state[0], mission.modes[0], mission.power_W)
     hour = mission.hours[0]
     if not nominal.starting_drive_admitted[0]:
-        hour = active.without_drive_load(hour)
+        hour = without_drive_load(hour)
     snapshot = Snapshot(model, hour, initial, switch.delivered_W)
     temperatures_C = {name: float(value-K0) for name, value in snapshot.temperatures().items()}
     net_W = snapshot.residuals()
@@ -388,7 +389,7 @@ def write_deployment(output, mission, nominal, prepared):
             "minimum_C": low, "maximum_C": high, "passes_h0_temperature_screen": passes,
             "net_heat_into_node_W": float(net_W[i]),
         })
-    v04.write_csv(output/"initial_node_temperatures.csv", initial_rows)
+    write_csv(output/"initial_node_temperatures.csv", initial_rows)
     def initial_links():
         for name, a, b, q in snapshot.links():
             start, end = (a, b) if q >= 0. else (b, a)
@@ -397,7 +398,7 @@ def write_deployment(output, mission, nominal, prepared):
             yield {"link": name, "positive_from": a, "positive_to": b, "signed_heat_W": float(q),
                    "actual_from": start, "actual_to": end, "magnitude_W": float(abs(q))}
 
-    v04.write_csv(output/"initial_heat_flows_W.csv", initial_links())
+    write_csv(output/"initial_heat_flows_W.csv", initial_links())
 
     failed = [row["node"] for row in initial_rows if row["passes_h0_temperature_screen"] is False]
     return {
@@ -437,7 +438,7 @@ def write_outputs(output, args, cases, traces, shadow, matrix, audit, steady_lin
             else:
                 drive_admitted = trace.ending_drive_admitted[-1]
             if not drive_admitted:
-                h = active.without_drive_load(h)
+                h = without_drive_load(h)
             s = Snapshot(case.model,h,t,switch.delivered_W)
             surfaces = list(s.faces())
             row = trace_row(case,trace,i,s,s.totals(surfaces))
@@ -455,22 +456,22 @@ def write_outputs(output, args, cases, traces, shadow, matrix, audit, steady_lin
             if i in milestones:
                 links.extend(link_rows(case.name,s,case.first+i))
 
-    v04.write_csv(output/"mission_hourly.csv",nominal_rows)
-    v04.write_csv(output/"other_cases_hourly.csv",comparison_rows)
-    v04.write_csv(output/"terrain_shadow_and_recovery.csv",nominal_rows[start:])
-    v04.write_csv(output/"face_heat_rates_hourly.csv",all_faces)
-    v04.write_csv(output/"thermal_link_checkpoints_W.csv",[*links,*steady_links])
-    v04.write_csv(output/"nominal_signed_links_hourly.csv",nominal_heat_flows)
-    v04.write_csv(output/"nominal_view_factors.csv",view_factor_rows(model,mission.hours[0],nominal.states_K[0]))
-    v04.write_csv(output/"temperature_margins.csv",margins)
-    v04.write_csv(output/"case_matrix.csv",(
+    write_csv(output/"mission_hourly.csv",nominal_rows)
+    write_csv(output/"other_cases_hourly.csv",comparison_rows)
+    write_csv(output/"terrain_shadow_and_recovery.csv",nominal_rows[start:])
+    write_csv(output/"face_heat_rates_hourly.csv",all_faces)
+    write_csv(output/"thermal_link_checkpoints_W.csv",[*links,*steady_links])
+    write_csv(output/"nominal_signed_links_hourly.csv",nominal_heat_flows)
+    write_csv(output/"nominal_view_factors.csv",view_factor_rows(model,mission.hours[0],nominal.states_K[0]))
+    write_csv(output/"temperature_margins.csv",margins)
+    write_csv(output/"case_matrix.csv",(
         {key:value for key,value in case.items() if key not in ("min_C","max_C")} for case in cases_summary
     ))
-    v04.write_csv(output/"heater_mode_hours.csv",active.mode_totals(mission.modes,nominal,model.power_W))
-    active.write_schedule(output,model,mission.hours,mission.modes,nominal)
+    write_csv(output/"heater_mode_hours.csv",heater_use.mode_totals(mission.modes,nominal,model.power_W))
+    heater_use.write_schedule(output,model,mission.hours,mission.modes,nominal)
     first_snapshot = Snapshot(model,mission.hours[0],nominal.states_K[0],np.zeros(4))
     names = list(first_snapshot.temperatures())
-    v04.write_csv(output/"node_inventory.csv",(
+    write_csv(output/"node_inventory.csv",(
         {"node": name, "heat_capacity_J_K": float(model.rover.capacity[i]) if i < model.rover.size else 0.,
          "temperature_unknown": "stored" if i < model.rover.size else "algebraic"}
         for i,name in enumerate(names)))
@@ -484,14 +485,14 @@ def write_outputs(output, args, cases, traces, shadow, matrix, audit, steady_lin
                           "hour_of_peak": hour_index, "hour_utc": mission.hours[hour_index].utc.isoformat(),
                           "legacy_reference_rate_C_min": rate_limit,
                           "exceeds_legacy_rate": None if rate_limit is None else speed>rate_limit})
-    v04.write_csv(output/"terrain_transition_rates.csv",max_rates)
+    write_csv(output/"terrain_transition_rates.csv",max_rates)
     rover = model.rover
     rhs_jac = rover.jacobian(nominal.states_K[shadow.start]) / rover.capacity[:, None]
-    v04.write_csv(output/"transient_shadow_entry_jacobian_per_s.csv",
+    write_csv(output/"transient_shadow_entry_jacobian_per_s.csv",
                   jacobian_rows("temperature RHS at terrain entry", rover, rhs_jac, "dTdot_dT", "per_s"))
 
     q = model.config["limits_C"]
-    actual = [float(np.min(nominal.minimum_K[:,ids])-K0) for ids in ([v04.C],model.motors,model.gearboxes)]
+    actual = [float(np.min(nominal.minimum_K[:,ids])-K0) for ids in ([C],model.motors,model.gearboxes)]
     charge_low,charge_high = model.rover.vcfg["limits_C"]["battery_charge"]
     warm_enough = [row["elapsed_h"] for row in nominal_rows[shadow.stop:-1]
                    if row["direct_sun_W_m2"] > 0 and charge_low <= row["T_B_C"] <= charge_high]
@@ -502,10 +503,10 @@ def write_outputs(output, args, cases, traces, shadow, matrix, audit, steady_lin
             "equilibrium": "scipy.optimize.least_squares (trf)",
             "transient": f"scipy.integrate.solve_ivp ({args.method})",
             "thermostat_and_temperature_sample_interval_s": args.step_seconds,
-            "maximum_internal_time_step_s": numerical.MAX_INTERNAL_STEP_S,
-            "relative_tolerance": numerical.RTOL,
-            "absolute_temperature_tolerance_K": numerical.TEMPERATURE_ATOL_K,
-            "absolute_energy_tolerance_J": numerical.ENERGY_ATOL_J,
+            "maximum_internal_time_step_s": transient.MAX_INTERNAL_STEP_S,
+            "relative_tolerance": transient.RTOL,
+            "absolute_temperature_tolerance_K": transient.TEMPERATURE_ATOL_K,
+            "absolute_energy_tolerance_J": transient.ENERGY_ATOL_J,
         },
         "steady_initial_guess_C": args.steady_guess_c,
         "mission_hours": len(mission.hours), "physical_temperature_nodes": model.rover.size,
@@ -520,9 +521,9 @@ def write_outputs(output, args, cases, traces, shadow, matrix, audit, steady_lin
         "shadow_hours": [shadow.start,shadow.stop], "shadow_start_utc": mission.hours[shadow.start].utc.isoformat(),
         "shadow_end_utc": mission.hours[shadow.stop].utc.isoformat(),
         "preheat_start_utc": mission.hours[start].utc.isoformat(),
-        "nominal": active.summary(model,nominal,shadow,mission.modes),
+        "nominal": heater_use.summary(model,nominal,shadow,mission.modes),
         **{
-            key: active.summary(case.model,traces[case.name],shadow,case.modes)
+            key: heater_use.summary(case.model,traces[case.name],shadow,case.modes)
             for key, name in (("regulated_40K", "cold_survival_40K"),
                               ("fixed_resistor_40K", "cold_survival_40K_low_bus"))
             for case in cases if case.name == name

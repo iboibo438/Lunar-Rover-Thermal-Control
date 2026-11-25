@@ -12,4 +12,4 @@ The [v0.6 mission requirements](Peary_2028_Mission_Definition_and_Thermal_Requir
 | Wheel | −200°C |
 | Suspension | −180°C |
 
-The wheel and suspension values are recorded in the [solver configuration](../03-Thermal%20Models/Peary_v06_Thermal_Solver/inputs/deployment_temperatures.json). They apply to the survival screens. The drive interlock checks both motor and gearbox housings from −40°C to +120°C.
+The wheel and suspension values are recorded in the [solver configuration](../03-Thermal%20Models/Peary_Thermal_Solver/inputs/deployment_temperatures.json). They apply to the survival screens. The drive interlock checks both motor and gearbox housings from −40°C to +120°C.
