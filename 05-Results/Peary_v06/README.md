@@ -14,6 +14,12 @@
 
 ![Hourly temperatures during the nominal mission and terrain-shadow window](thermal_mission.png)
 
+## Hot, cold, and transient case analysis
+
+- [Hot cases](case_analysis/README.md#hot-cases)
+- [Cold cases](case_analysis/README.md#cold-cases)
+- [Terrain-shadow transient](case_analysis/README.md#terrain-shadow-transient)
+
 ## Verification findings for review
 
 The nominal array temperature stays within its range. Its modeled rate of change is 9.29°C/min at shadow entry and 9.41°C/min at exit against the workbook’s 2°C/min reference. The 40 K cases, hot battery design target, and electrical qualification checks also have open items.
