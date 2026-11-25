@@ -1,18 +1,26 @@
 # Peary v0.6 simulation results
 
-All modeled hardware with defined temperature ranges passed the nominal 360-hour case at the evaluated times. The coldest wheel was −114.88°C against −200°C. The coldest suspension was −110.00°C against −180°C. The gearbox had 2.85°C of survival margin.
+**Nominal 360-hour component temperatures pass.** The solver meets all 38 modeled component-level temperature range checks. Wheel and suspension survival use the updated floors.
+
+| Component | Coldest modeled temperature | Survival minimum | Cold margin |
+| --- | ---: | ---: | ---: |
+| Wheels | −114.88°C | −200°C | 85.12°C |
+| Suspension | −110.00°C | −180°C | 70.00°C |
+| Gearboxes | −47.15°C | −50°C | 2.85°C |
+
+- [Nominal component pass/fail and temperature margins](component_pass_fail.csv)
+- [Nominal subsystem summary](nominal_temperature_margins.csv)
+- [Nominal mission temperatures and forcing](mission_hourly.csv)
 
 ![Hourly temperatures during the nominal mission and terrain-shadow window](thermal_mission.png)
 
-- [Nominal 360-hour temperature range checks](nominal_temperature_margins.csv)
-- [All mission, stress-case, and operational checks](component_pass_fail.csv)
-- [360-hour temperatures and forcing](mission_hourly.csv)
-- [Case matrix](case_matrix.csv)
+## Verification findings for review
+
+The nominal array temperature stays within its range. Its modeled rate of change is 9.29°C/min at shadow entry and 9.41°C/min at exit against the workbook’s 2°C/min reference. The 40 K cases, hot battery design target, and electrical qualification checks also have open items.
+
+- [Verification findings and follow-up](verification/README.md)
+- [Complete pass/fail table, including heater-off and stress cases](verification/all_case_component_checks.csv)
+- [Case definitions](case_matrix.csv) and [solver summary](summary.json)
 - [Hourly energy-balance residuals](energy_balance_hourly.csv)
-- [Solver and results summary](summary.json)
 
-The [solver instructions](../../03-Thermal%20Models/Peary_v06_Thermal_Solver/README.md) reproduce the full output, including the detailed per-face heat rates.
-
-## Additional verification checks
-
-The nominal array temperature stays within its modeled range. Its rate of change exceeds the workbook reference at shadow entry and exit. The separate 40 K stress runs have array cold-limit issues, and the reduced-power motor margin depends on heater timing and preheat history.
+The [updated solver ZIP](../../03-Thermal%20Models/Peary_v06_Updated_Mobility_Limits.zip) includes the full generated outputs. The [solver instructions](../../03-Thermal%20Models/Peary_v06_Thermal_Solver/README.md) reproduce them.

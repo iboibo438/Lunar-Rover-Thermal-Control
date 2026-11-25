@@ -21,7 +21,7 @@ This project models thermal control for a proposed Peary Crater rover mission at
 
 All 10 modeled temperature range checks pass. The coldest wheel reached −114.88°C against a −200°C survival limit. The coldest suspension reached −110.00°C against a −180°C survival limit.
 
-[Download the updated solver ZIP](03-Thermal%20Models/Peary_v06_Updated_Mobility_Limits.zip) · [Nominal temperature margins](05-Results/Peary_v06/nominal_temperature_margins.csv) · [Results and verification cases](05-Results/Peary_v06/README.md)
+[Download the updated solver ZIP](03-Thermal%20Models/Peary_v06_Updated_Mobility_Limits.zip) · [Nominal component margins](05-Results/Peary_v06/component_pass_fail.csv) · [Verification findings](05-Results/Peary_v06/verification/README.md)
 
 ## Project team
 
