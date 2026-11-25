@@ -1,47 +1,30 @@
-# Lunar Rover Passive Thermal Control System
+# Lunar Rover Thermal Control System
 
 **Cal Poly Pomona | Mechanical Engineering | Thermal System Design**
 
-## Project Overview
+## Project overview
 
-This project focuses on the design and thermal analysis of a passive thermal control system for a proposed lunar rover mission near Peary Crater, located in the Moon's north polar region.
+This project models thermal control for a proposed Peary Crater rover mission at the lunar north pole in 2028. The 15-Earth-day scenario covers surface exploration and sample collection. The current v0.6 model combines insulation and radiator control with four gearbox patch heaters.
 
-The mission is planned for the northern lunar summer of 2028, with a proposed operational duration of 15 Earth days. The rover's scientific objectives include exploring the lunar surface and collecting samples.
+## Repository guide
 
-## Mission Requirements
+| Folder | Contents |
+| --- | --- |
+| [01 Mission definition](01-Mission%20Definition/) | Mission requirements and updated cold survival limits |
+| [02 Lunar environment](02-Luner%20Environment/) | Illumination, terrain shadow, albedo, and lunar infrared inputs |
+| [03 Thermal models](03-Thermal%20Models/Peary_v06_Thermal_Solver/) | Python solver, geometry workbook, configuration, and tests |
+| [04 Engineering calculations](04-Engineering-Calculation/Peary_v06/) | Governing equations, view factors, node inventory, and steady balances |
+| [05 Results](05-Results/Peary_v06/) | Nominal mission plot, temperature margins, and energy-balance data |
+| [06 References](06-Refrences/) | Sources for the thermal methods, radiative environment, and material properties |
 
-| Parameter | Design Requirement |
-|---|---|
-| Mission location | Peary Crater region, lunar north pole |
-| Proposed mission period | Northern lunar summer, 2028 |
-| Mission duration | 15 Earth days |
-| Thermal control approach | Passive thermal control |
-| Battery operating temperature | 0°C to 30°C |
-| Mission objectives | Surface exploration and sample collection |
+## Current result
 
-## Thermal Analysis Approach
+All modeled hardware with defined temperature ranges passed during the nominal 360-hour case. The array temperature-change rate exceeds the workbook reference at terrain-shadow entry and exit. The 40 K array and reduced-power motor cases retain cold-margin issues.
 
-The project investigates:
+Start with the [solver instructions](03-Thermal%20Models/Peary_v06_Thermal_Solver/README.md) to reproduce the analysis or the [results overview](05-Results/Peary_v06/README.md) to review the margins.
 
-- Solar radiation, lunar infrared emission, and reflected solar radiation (albedo).
-- Heat transfer through conduction and radiation.
-- Thermal insulation, surface coatings, and radiator design.
-- Thermal resistance networks and lumped-parameter energy balances.
-- Component temperatures under hot and cold operating conditions.
-- Thermal modeling and engineering calculations using Excel and Python.
-
-## Project Development Status
-
-**In progress.**
-
-The mission definition and preliminary lunar thermal environment research are being developed. Detailed thermal calculations, numerical modeling, design optimization, and final results will be added as the project progresses.
-
-## Project Team
+## Project team
 
 Mechanical Engineering student team at California State Polytechnic University, Pomona.
 
 **Team size:** 8 students.
-
-## References
-
-NASA technical publications and other supporting engineering references will be documented in the References folder, with citations and source links where applicable.

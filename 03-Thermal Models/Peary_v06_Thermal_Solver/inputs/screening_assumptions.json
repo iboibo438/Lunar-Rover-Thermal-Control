@@ -1,0 +1,69 @@
+{
+  "mission_initial_C": [
+    20,
+    20,
+    20,
+    20,
+    20,
+    20
+  ],
+  "common_shadow_initial_C": [
+    20,
+    20,
+    20,
+    10,
+    -35,
+    -35
+  ],
+  "array_front_absorptance": 0.85,
+  "array_back_absorptance": 0.3,
+  "array_ir_emittance": 0.85,
+  "array_incident_to_electrical_fraction": 0.25,
+  "chassis_proxy_area_m2": 4.4,
+  "chassis_solar_projection": 0.1,
+  "chassis_absorptance": 0.3,
+  "chassis_ir_emittance": 0.8,
+  "deep_space_K": 3,
+  "cold_trap_K": 40,
+  "cool_shadow_entry_C": 15,
+  "one_change_trade_W_per_K": {
+    "battery_to_warm_box": 2,
+    "electronics_to_warm_box": 5,
+    "fixed_radiator_link": 2
+  },
+  "limits_C": {
+    "battery_discharge": [
+      0,
+      40
+    ],
+    "battery_charge": [
+      10,
+      35
+    ],
+    "battery_fully_off": [
+      -30,
+      50
+    ],
+    "electronics": [
+      -20,
+      60
+    ],
+    "chassis_proxy": [
+      -40,
+      120
+    ],
+    "solar_array": [
+      -150,
+      110
+    ]
+  },
+  "provenance": {
+    "mission_initial_C": "v0.4 360 h trade starts all six hardware temperatures at +20°C.",
+    "common_shadow_initial_C": "v0.4 Shadow Trace A18 and the +20°C protected entry trade.",
+    "optics": "Array and chassis screening values carried forward from the v0.4 conductance trade, including 25% incident-to-electrical array conversion.",
+    "limits_C": "Peary mission requirements sections 6.2 and 6.3. Chassis and mobility recommendation is provisional.",
+    "cold_trap_K": "v0.4 trade row 36. 40 K sensitivity for the imposed shadow.",
+    "cool_shadow_entry_C": "v0.4 trade row 37.",
+    "one_change_trade_W_per_K": "v0.4 Conductance Trade rows 20–22. These values are used only in the one-change test cases."
+  }
+}
