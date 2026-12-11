@@ -1,47 +1,16 @@
-# Lunar Rover Passive Thermal Control System
+# Peary 2028 v05 · Mobility housings and thermal network
 
-**Cal Poly Pomona | Mechanical Engineering | Thermal System Design**
+Original project work dated November 18, 2026.
 
-## Project Overview
+The archive adds separate motor, gearbox, suspension and wheel nodes and records the insulation and housing conductance comparisons. The ZIP carries the original executable layout and inputs.
 
-This project focuses on the design and thermal analysis of a passive thermal control system for a proposed lunar rover mission near Peary Crater, located in the Moon's north polar region.
+- [Peary_2028_Mobility_Thermal_v05.zip](mobility-housings/Peary_2028_Mobility_Thermal_v05.zip)
+- [ROVER_GEOMETRY_Peary_2028_v05.xlsx](mobility-housings/ROVER_GEOMETRY_Peary_2028_v05.xlsx)
+- [mobility_network.py](mobility-housings/mobility_network.py)
+- [Peary_2028_Rover_Mobility_v05.kcad.ts](mobility-housings/Peary_2028_Rover_Mobility_v05.kcad.ts)
 
-The mission is planned for the northern lunar summer of 2028, with a proposed operational duration of 15 Earth days. The rover's scientific objectives include exploring the lunar surface and collecting samples.
+## Provenance
 
-## Mission Requirements
+This branch was published from the original project handoff. The archived files retain their original names and contents. Source folders: `2026-11-18_mobility_housings_v05`. The files record the assumptions and results of this development stage.
 
-| Parameter | Design Requirement |
-|---|---|
-| Mission location | Peary Crater region, lunar north pole |
-| Proposed mission period | Northern lunar summer, 2028 |
-| Mission duration | 15 Earth days |
-| Thermal control approach | Passive thermal control |
-| Battery operating temperature | 0°C to 30°C |
-| Mission objectives | Surface exploration and sample collection |
-
-## Thermal Analysis Approach
-
-The project investigates:
-
-- Solar radiation, lunar infrared emission, and reflected solar radiation (albedo).
-- Heat transfer through conduction and radiation.
-- Thermal insulation, surface coatings, and radiator design.
-- Thermal resistance networks and lumped-parameter energy balances.
-- Component temperatures under hot and cold operating conditions.
-- Thermal modeling and engineering calculations using Excel and Python.
-
-## Project Development Status
-
-**In progress.**
-
-The mission definition and preliminary lunar thermal environment research are being developed. Detailed thermal calculations, numerical modeling, design optimization, and final results will be added as the project progresses.
-
-## Project Team
-
-Mechanical Engineering student team at California State Polytechnic University, Pomona.
-
-**Team size:** 8 students.
-
-## References
-
-NASA technical publications and other supporting engineering references will be documented in the References folder, with citations and source links where applicable.
+[Final v0.6 submission](https://github.com/iboibo438/Lunar-Rover-Thermal-Control/tree/main)

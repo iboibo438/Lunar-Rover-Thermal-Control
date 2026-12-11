@@ -1,0 +1,519 @@
+{
+  "mission_start_utc": "2028-04-20T19:00:00+00:00",
+  "mission_end_utc": "2028-05-05T19:00:00+00:00",
+  "shadow_start_utc": "2028-05-04T09:00:00+00:00",
+  "shadow_end_utc": "2028-05-04T19:00:00+00:00",
+  "mission_hours": 360,
+  "time_step_s": 60,
+  "conductance_group_W_K_per_corner": {
+    "C-S": 0.1575283758607387,
+    "M-S": 0.02837343291610438,
+    "G-S": 0.027251017547839027,
+    "M-G": 0.37034462026701404,
+    "G-T": 0.09907073860884726,
+    "S-T": 0.14171268925198663,
+    "T-ground": 0.2
+  },
+  "chassis_surface_proxy_m2": 1.7142308633019938,
+  "suspension_surface_proxy_m2_each": 0.07144228417450155,
+  "housing_geometry_each": {
+    "motor": {
+      "metal_area_m2": 0.03523610320266311,
+      "bare_opening_m2": 0.001347221195188726,
+      "covered_metal_m2": 0.033888882007474384,
+      "blanket_outer_m2": 0.04459542977090841,
+      "radius_mm": 44,
+      "length_mm": 90
+    },
+    "gearbox": {
+      "metal_area_m2": 0.029945661174017906,
+      "bare_opening_m2": 0.001334654824574367,
+      "covered_metal_m2": 0.028611006349443538,
+      "blanket_outer_m2": 0.03871436832338831,
+      "radius_mm": 46,
+      "length_mm": 66
+    }
+  },
+  "by_case": {
+    "bare": {
+      "case": "bare",
+      "nodes": {
+        "M": {
+          "min_C": -120.99616887830129,
+          "max_C": 20.0,
+          "min_traverse_C": -94.99907440253048,
+          "shadow_exit_min_C": -120.2175272759678
+        },
+        "G": {
+          "min_C": -121.66427351155073,
+          "max_C": 20.0,
+          "min_traverse_C": -94.5030134124953,
+          "shadow_exit_min_C": -121.53738971127586
+        },
+        "S": {
+          "min_C": -128.44101775567586,
+          "max_C": 20.0,
+          "min_traverse_C": -79.70039899312437,
+          "shadow_exit_min_C": -128.44101775567586
+        },
+        "T": {
+          "min_C": -128.25026584949956,
+          "max_C": 20.0,
+          "min_traverse_C": -91.48732641853923,
+          "shadow_exit_min_C": -128.25026584949956
+        },
+        "B": {
+          "min_C": 6.367231615045057,
+          "max_C": 26.39927749755867,
+          "shadow_exit_min_C": 6.918816759341496
+        },
+        "E": {
+          "min_C": 4.6585110171265,
+          "max_C": 27.856502628904025,
+          "shadow_exit_min_C": 4.6585110171265
+        },
+        "C": {
+          "min_C": -131.5224085873172,
+          "max_C": 20.0,
+          "shadow_exit_min_C": -131.5224085873172
+        }
+      },
+      "power_balance_error_W": 8.636443240561675e-07,
+      "integrated_closure_J": 0.035972279496490955
+    },
+    "MLI_nominal": {
+      "case": "MLI_nominal",
+      "nodes": {
+        "M": {
+          "min_C": -112.37934385931524,
+          "max_C": 23.12688615342705,
+          "min_traverse_C": -82.68290914980267,
+          "shadow_exit_min_C": -109.97304714337528
+        },
+        "G": {
+          "min_C": -113.32441388135092,
+          "max_C": 20.333945942848004,
+          "min_traverse_C": -83.45091758289348,
+          "shadow_exit_min_C": -112.50862426084163
+        },
+        "S": {
+          "min_C": -126.15294706355493,
+          "max_C": 20.0,
+          "min_traverse_C": -77.36904112300402,
+          "shadow_exit_min_C": -126.15294706355493
+        },
+        "T": {
+          "min_C": -126.5643770846701,
+          "max_C": 20.0,
+          "min_traverse_C": -89.93701794070455,
+          "shadow_exit_min_C": -126.5643770846701
+        },
+        "B": {
+          "min_C": 6.379973818677513,
+          "max_C": 26.399610390871317,
+          "shadow_exit_min_C": 6.929865246695897
+        },
+        "E": {
+          "min_C": 4.671865859535501,
+          "max_C": 27.856675887799724,
+          "shadow_exit_min_C": 4.671865859535501
+        },
+        "C": {
+          "min_C": -130.9230062997919,
+          "max_C": 20.0,
+          "shadow_exit_min_C": -130.9230062997919
+        }
+      },
+      "power_balance_error_W": 7.863899931237484e-07,
+      "integrated_closure_J": 0.02700453158468008
+    },
+    "MLI_degraded": {
+      "case": "MLI_degraded",
+      "nodes": {
+        "M": {
+          "min_C": -112.44703868753285,
+          "max_C": 22.815652836951642,
+          "min_traverse_C": -82.53999743200899,
+          "shadow_exit_min_C": -110.18613345423807
+        },
+        "G": {
+          "min_C": -113.43278254175388,
+          "max_C": 20.26976390413239,
+          "min_traverse_C": -83.3158898091281,
+          "shadow_exit_min_C": -112.69649320332448
+        },
+        "S": {
+          "min_C": -126.19291735108428,
+          "max_C": 20.0,
+          "min_traverse_C": -77.39478735168282,
+          "shadow_exit_min_C": -126.19291735108428
+        },
+        "T": {
+          "min_C": -126.59167067681292,
+          "max_C": 20.0,
+          "min_traverse_C": -89.95562105557619,
+          "shadow_exit_min_C": -126.59167067681292
+        },
+        "B": {
+          "min_C": 6.37989677137233,
+          "max_C": 26.39960129166633,
+          "shadow_exit_min_C": 6.929812428366347
+        },
+        "E": {
+          "min_C": 4.671782549045247,
+          "max_C": 27.856676651221733,
+          "shadow_exit_min_C": 4.671782549045247
+        },
+        "C": {
+          "min_C": -130.93107758793005,
+          "max_C": 20.0,
+          "shadow_exit_min_C": -130.93107758793005
+        }
+      },
+      "power_balance_error_W": 8.152041051090464e-07,
+      "integrated_closure_J": 0.027919593267142773
+    }
+  },
+  "end_shadow_flux_W_front_right": {
+    "bare": {
+      "C-S": -0.4854064931006295,
+      "M-S": 0.23332865546221973,
+      "G-S": 0.18813088898169786,
+      "M-G": 0.4888039524088626,
+      "G-T": 0.6650495972035274,
+      "S-T": -0.027031965604186473,
+      "T-ground": -1.992590689899913,
+      "M-bare IR out": 0.3829857055219465,
+      "G-bare IR out": 0.3033265046974062
+    },
+    "MLI_nominal": {
+      "C-S": -0.7514196842439241,
+      "M-S": 0.45907930497449995,
+      "G-S": 0.37182168012512046,
+      "M-G": 0.9390373447258039,
+      "G-T": 1.392513813960077,
+      "S-T": 0.05830485473123179,
+      "T-ground": -1.6554129369340218,
+      "M-bare IR out": 0.023304294749208625,
+      "M-MLI": 0.01759368303024221,
+      "G-bare IR out": 0.020806282474646803,
+      "G-MLI": 0.013445326065025756
+    }
+  },
+  "shadow_entry_MG_C": {
+    "bare": {
+      "M": -89.4555085409985,
+      "G": -89.54991067600074
+    },
+    "MLI_nominal": {
+      "M": -75.2875034550967,
+      "G": -77.09632699950225
+    },
+    "MLI_degraded": {
+      "M": -75.20855874693447,
+      "G": -77.01749699610292
+    }
+  },
+  "instantaneous_40C_below_zero_hold_load_W_per_corner": {
+    "M": 2.6961219555788514,
+    "G": 11.157623636467115
+  },
+  "cover_conductance_at_shadow_end_front_corner": {
+    "motor": {
+      "case_C": -109.97304714337528,
+      "cover_C": -137.08492228939122,
+      "MLI_secant_G_W_K": 0.0006489290370174775,
+      "MLI_loss_W": 0.017593683030242203
+    },
+    "gearbox": {
+      "case_C": -112.50862426084163,
+      "cover_C": -137.91904376992292,
+      "MLI_secant_G_W_K": 0.0005291264892427534,
+      "MLI_loss_W": 0.013445326065025753
+    }
+  },
+  "shadow_sensitivities_from_nominal_entry": {
+    "40K_terrain": {
+      "case": "40K_terrain",
+      "nodes": {
+        "M": {
+          "min_C": -135.86524035849206,
+          "max_C": -75.2875034550967,
+          "min_traverse_C": null,
+          "shadow_exit_min_C": -135.86524035849206
+        },
+        "G": {
+          "min_C": -141.99341290896564,
+          "max_C": -77.09632699950222,
+          "min_traverse_C": null,
+          "shadow_exit_min_C": -141.99341290896564
+        },
+        "S": {
+          "min_C": -159.73508343026313,
+          "max_C": -74.63930726557837,
+          "min_traverse_C": null,
+          "shadow_exit_min_C": -159.73508343026313
+        },
+        "T": {
+          "min_C": -178.4105168591782,
+          "max_C": -88.23687649478092,
+          "min_traverse_C": null,
+          "shadow_exit_min_C": -178.4105168591782
+        },
+        "B": {
+          "min_C": 6.234383785185344,
+          "max_C": 23.37703658689918,
+          "shadow_exit_min_C": 6.234383785185344
+        },
+        "E": {
+          "min_C": 3.823985817520281,
+          "max_C": 23.693030165875825,
+          "shadow_exit_min_C": 3.823985817520281
+        },
+        "C": {
+          "min_C": -156.90259630910663,
+          "max_C": -55.89767738038094,
+          "shadow_exit_min_C": -156.90259630910663
+        }
+      },
+      "power_balance_error_W": 9.07342609934858e-08,
+      "integrated_closure_J": 1.854822039604187e-05
+    },
+    "contact_h_half": {
+      "case": "contact_h_half",
+      "nodes": {
+        "M": {
+          "min_C": -104.65979538843834,
+          "max_C": -75.2875034550967,
+          "min_traverse_C": null,
+          "shadow_exit_min_C": -104.65979538843834
+        },
+        "G": {
+          "min_C": -109.30028021532306,
+          "max_C": -77.09632699950222,
+          "min_traverse_C": null,
+          "shadow_exit_min_C": -109.30028021532306
+        },
+        "S": {
+          "min_C": -125.07160215406665,
+          "max_C": -74.63930726557837,
+          "min_traverse_C": null,
+          "shadow_exit_min_C": -125.07160215406665
+        },
+        "T": {
+          "min_C": -126.92739117248544,
+          "max_C": -88.23687649478092,
+          "min_traverse_C": null,
+          "shadow_exit_min_C": -126.92739117248544
+        },
+        "B": {
+          "min_C": 6.931496209807108,
+          "max_C": 23.37703658689918,
+          "shadow_exit_min_C": 6.931496209807108
+        },
+        "E": {
+          "min_C": 4.672747497448142,
+          "max_C": 23.693030165875825,
+          "shadow_exit_min_C": 4.672747497448142
+        },
+        "C": {
+          "min_C": -131.10638105466026,
+          "max_C": -55.89767738038094,
+          "shadow_exit_min_C": -131.10638105466026
+        }
+      },
+      "power_balance_error_W": 7.540461410826538e-08,
+      "integrated_closure_J": 1.5110708773136139e-05
+    },
+    "contact_h_double": {
+      "case": "contact_h_double",
+      "nodes": {
+        "M": {
+          "min_C": -113.29165583566825,
+          "max_C": -75.2875034550967,
+          "min_traverse_C": null,
+          "shadow_exit_min_C": -113.29165583566825
+        },
+        "G": {
+          "min_C": -114.65286200366637,
+          "max_C": -77.09632699950222,
+          "min_traverse_C": null,
+          "shadow_exit_min_C": -114.65286200366637
+        },
+        "S": {
+          "min_C": -126.67351646012455,
+          "max_C": -74.63930726557837,
+          "min_traverse_C": null,
+          "shadow_exit_min_C": -126.67351646012455
+        },
+        "T": {
+          "min_C": -126.4489146699812,
+          "max_C": -88.23687649478092,
+          "min_traverse_C": null,
+          "shadow_exit_min_C": -126.4489146699812
+        },
+        "B": {
+          "min_C": 6.925573533180909,
+          "max_C": 23.37703658689918,
+          "shadow_exit_min_C": 6.925573533180909
+        },
+        "E": {
+          "min_C": 4.668127329205845,
+          "max_C": 23.693030165875825,
+          "shadow_exit_min_C": 4.668127329205845
+        },
+        "C": {
+          "min_C": -130.78961290844558,
+          "max_C": -55.89767738038094,
+          "shadow_exit_min_C": -130.78961290844558
+        }
+      },
+      "power_balance_error_W": 7.559140158264199e-08,
+      "integrated_closure_J": 1.5142373740673065e-05
+    },
+    "output_shaft_G_quarter": {
+      "case": "output_shaft_G_quarter",
+      "nodes": {
+        "M": {
+          "min_C": -99.95606770572576,
+          "max_C": -75.2875034550967,
+          "min_traverse_C": null,
+          "shadow_exit_min_C": -99.95606770572576
+        },
+        "G": {
+          "min_C": -101.37491458609071,
+          "max_C": -76.95787789624052,
+          "min_traverse_C": null,
+          "shadow_exit_min_C": -101.37491458609071
+        },
+        "S": {
+          "min_C": -125.17292878465273,
+          "max_C": -74.63930726557837,
+          "min_traverse_C": null,
+          "shadow_exit_min_C": -125.17292878465273
+        },
+        "T": {
+          "min_C": -127.86186524762812,
+          "max_C": -88.23687649478092,
+          "min_traverse_C": null,
+          "shadow_exit_min_C": -127.86186524762812
+        },
+        "B": {
+          "min_C": 6.931021787926568,
+          "max_C": 23.37703658689918,
+          "shadow_exit_min_C": 6.931021787926568
+        },
+        "E": {
+          "min_C": 4.67362972997455,
+          "max_C": 23.693030165875825,
+          "shadow_exit_min_C": 4.67362972997455
+        },
+        "C": {
+          "min_C": -130.75152100215476,
+          "max_C": -55.89767738038094,
+          "shadow_exit_min_C": -130.75152100215476
+        }
+      },
+      "power_balance_error_W": 7.546771030320087e-08,
+      "integrated_closure_J": 1.51144340634346e-05
+    }
+  },
+  "hot_36h_cases": {
+    "bare": {
+      "case": "bare",
+      "nodes": {
+        "M": {
+          "min_C": -63.91625988498174,
+          "max_C": 20.0,
+          "min_traverse_C": null,
+          "shadow_exit_min_C": -63.91625988498174
+        },
+        "G": {
+          "min_C": -68.44000644080535,
+          "max_C": 20.0,
+          "min_traverse_C": null,
+          "shadow_exit_min_C": -68.44000644080535
+        },
+        "S": {
+          "min_C": -75.43378651055926,
+          "max_C": 20.0,
+          "min_traverse_C": null,
+          "shadow_exit_min_C": -75.43378651055926
+        },
+        "T": {
+          "min_C": -88.88895224256109,
+          "max_C": 20.0,
+          "min_traverse_C": null,
+          "shadow_exit_min_C": -88.88895224256109
+        },
+        "B": {
+          "min_C": 20.0,
+          "max_C": 26.521185485609294,
+          "shadow_exit_min_C": 26.521182274698106
+        },
+        "E": {
+          "min_C": 20.0,
+          "max_C": 27.85452881808152,
+          "shadow_exit_min_C": 27.854515300550588
+        },
+        "C": {
+          "min_C": -59.98901462548923,
+          "max_C": 20.0,
+          "shadow_exit_min_C": -59.98901462548923
+        }
+      },
+      "power_balance_error_W": 1.0250484177021235e-06,
+      "integrated_closure_J": 0.00719334464520216
+    },
+    "MLI_nominal": {
+      "case": "MLI_nominal",
+      "nodes": {
+        "M": {
+          "min_C": -37.930673079467,
+          "max_C": 23.133245616916213,
+          "min_traverse_C": null,
+          "shadow_exit_min_C": -37.930673079467
+        },
+        "G": {
+          "min_C": -45.68298403818886,
+          "max_C": 20.33511563615224,
+          "min_traverse_C": null,
+          "shadow_exit_min_C": -45.68298403818886
+        },
+        "S": {
+          "min_C": -71.52410621807081,
+          "max_C": 20.0,
+          "min_traverse_C": null,
+          "shadow_exit_min_C": -71.52410621807081
+        },
+        "T": {
+          "min_C": -86.40451075681858,
+          "max_C": 20.0,
+          "min_traverse_C": null,
+          "shadow_exit_min_C": -86.40451075681858
+        },
+        "B": {
+          "min_C": 20.0,
+          "max_C": 26.521537975342312,
+          "shadow_exit_min_C": 26.52150256679289
+        },
+        "E": {
+          "min_C": 20.0,
+          "max_C": 27.85491329294007,
+          "shadow_exit_min_C": 27.85483348154463
+        },
+        "C": {
+          "min_C": -59.49634320289644,
+          "max_C": 20.0,
+          "shadow_exit_min_C": -59.49634320289644
+        }
+      },
+      "power_balance_error_W": 7.000466393236593e-07,
+      "integrated_closure_J": 0.007282190024852753
+    }
+  },
+  "substep_energy_audit_W": 8.636443240561675e-07,
+  "jacobian_check_W_K": 3.4560798667371273e-10,
+  "shadow_exit_half_step_difference_K": 0.00013106685770480908,
+  "first_all_housings_above_limit_hour_after_shadow": null
+}
