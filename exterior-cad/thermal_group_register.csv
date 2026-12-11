@@ -1,0 +1,10 @@
+﻿group,description,mass_kg,thermal_capacitance_J_per_K,source_file,mass_cell,capacitance_cell,status
+W,Warm box,20.501472,18033.806720000004,Peary_2028_Thermal_Registers_v01.xlsx,Nodes!E7,Nodes!H7,Provisional workbook inventory; not CAD density mass
+M,MLI blanket,1.1845400600000004,1184.5400600000005,Peary_2028_Thermal_Registers_v01.xlsx,Nodes!E8,Nodes!H8,Provisional workbook inventory; not CAD density mass
+C,Chassis,31.698433491203925,27885.00332751709,Peary_2028_Thermal_Registers_v01.xlsx,Nodes!E10,Nodes!H10,Provisional workbook inventory; not CAD density mass
+T,Four wheels,32,28800,Peary_2028_Thermal_Registers_v01.xlsx,Nodes!E12,Nodes!H12,Provisional workbook inventory; not CAD density mass
+R,Four radiators,3.44144,2782.7744000000002,Peary_2028_Thermal_Registers_v01.xlsx,Nodes!E9,Nodes!H9,Provisional workbook inventory; not CAD density mass
+A,Three solar arrays,6.24,5616,Peary_2028_Thermal_Registers_v01.xlsx,Nodes!E11,Nodes!H11,Provisional workbook inventory; not CAD density mass
+MAST,Mast and cameras,,,,,,Mass and thermal capacitance allocation missing
+DTE,Exposed DTE antenna and feed,,,,,,Mass and thermal capacitance allocation missing
+SCI,Sampling hardware,,,,,,Mass and thermal capacitance allocation missing

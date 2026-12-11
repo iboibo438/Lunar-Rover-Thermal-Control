@@ -1,0 +1,81 @@
+{
+  "findings": [
+    {
+      "check": "G01",
+      "value": 1.2478055367994598,
+      "expected": 1.2478055367994598
+    },
+    {
+      "check": "G02",
+      "value": 4.5,
+      "expected": 4.5
+    },
+    {
+      "check": "G03",
+      "value": 4.088495575221239,
+      "expected": 4.088495575221239
+    },
+    {
+      "check": "G04",
+      "value": 0.00832674557699042,
+      "expected": 0.00832674557699042
+    },
+    {
+      "check": "G05",
+      "value": 0.01773366221098366,
+      "expected": 0.01773366221098366
+    },
+    {
+      "check": "G06",
+      "value": 0.007699999999999999,
+      "expected": 0.007699999999999999
+    },
+    {
+      "check": "G07",
+      "value": 0.11047358781854218,
+      "expected": 0.11047358781854218
+    },
+    {
+      "check": "G08",
+      "value": 0.5858221680876979,
+      "expected": 0.5858221680876979
+    },
+    {
+      "check": "G09",
+      "value": 0.0023856858846918487,
+      "expected": 0.0023856858846918487
+    },
+    {
+      "check": "Accepted battery capacitance",
+      "value": 31330,
+      "expected": 31330
+    },
+    {
+      "check": "Warm-box area",
+      "value": 3.7600000000000002,
+      "expected": 3.76
+    },
+    {
+      "check": "Known inventory subtotal",
+      "value": 136.32991755120395,
+      "expected": 136.32991755120395
+    },
+    {
+      "check": "Daily heat",
+      "value": 1349,
+      "expected": 1349
+    },
+    {
+      "check": "Installed blanket eps",
+      "value": 0.0265,
+      "expected": 0.0265
+    },
+    {
+      "check": "Restored contact h",
+      "value": 1.2478055367994598,
+      "expected": 1.2478055367994598
+    }
+  ],
+  "errorScan": "{\"kind\":\"notice\",\"message\":\"Cell search matched 0 entries.\"}",
+  "contact_change_test": "Lower h reduced G; blank h exposed missing input; original formulas restored."
+}
