@@ -41,6 +41,8 @@ The nominal run follows the chronological illumination and terrain-shadow data t
 | First temperature eligibility for charging in sunlight | h343:33, 7 h 33 min after shadow exit |
 | Array temperature-change rate at shadow entry and exit | 9.29°C/min and 9.41°C/min against the workbook reference of 2°C/min |
 
+The workbook’s TRANS sensitivity keeps the same 360-hour surface chronology and uses a warm-box blanket effective emittance of 0.030. The archived minimum battery temperature is −3.79°C against the 0°C discharge floor. [TRANS Python code](../../../03-Thermal%20Models/Peary_Thermal_Solver/model/transit_case.py) · [Saved node transition rates](../terrain_transition_rates.csv)
+
 The model switches the solar forcing using hourly observations. The rate exceedance identifies a need for finer illumination timing and panel-level temperature verification. The charging flag checks the modeled temperature and available sunlight. [Preheat, shadow, and recovery data](terrain_shadow_and_recovery.csv) · [Full 360-hour traverse and thermal log](../mission_hourly.csv)
 
 ![Signed solar, infrared, heater and conductive heat flows through preheat, shadow and sunlight recovery](thermal_heat_flows.png)

@@ -1,5 +1,7 @@
 # Peary v0.6 simulation results
 
+[Final thermal design report (PDF)](Peary_2028_v06_Thermal_Design_Report.pdf) · [Editable report (Word)](Peary_2028_v06_Thermal_Design_Report.docx)
+
 **Nominal 360-hour component temperatures pass.** The solver meets all 38 modeled component-level temperature range checks. Wheel and suspension survival use the updated floors.
 
 | Component | Coldest modeled temperature | Survival minimum | Cold margin |

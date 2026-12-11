@@ -11,10 +11,11 @@ from openpyxl import load_workbook
 
 from model.constants import K0, N_HARDWARE
 from model.environment import without_drive_load
-from model.hardware_sizing import fixed_resistance_patch_power
 from model.heater_control import heater_modes, setup
+from model.heater_sizing import fixed_resistance_patch_power, heater_shadow_rows
 from model.initial_conditions import prepare
 from model.inputs import INPUTS, ROOT, cell
+from model.radiator_sizing import radiator_rejection_rows
 from reports.csv_output import write_csv
 from reports.thermal import Snapshot, view_factor_rows
 
@@ -150,28 +151,12 @@ def write_solved_checks(output, results, installed_area_m2):
                "max_node_residual_W", "numpy_newton_max_difference_K")
     write_csv(output/"04_steady_state_checks.csv", ({key: row[key] for key in columns} for row in steady))
 
-    heat_to_radiator = {row["case"]: float(row["heat_from_to_W"])
-                       for row in read_csv(results/"thermal_link_checkpoints_W.csv")
-                       if row["link"] == "W-R valve"}
-    write_csv(output/"05_radiator_rejection_check.csv", (
-        {"steady_case": row["case"], "radiator_temperature_C": row["T_R_C"],
-         "installed_area_m2": installed_area_m2,
-         "net_rejection_W": heat_to_radiator[row["case"]],
-         "net_rejection_per_installed_m2_W_m2": heat_to_radiator[row["case"]]/installed_area_m2}
-        for row in steady
-    ))
+    links = read_csv(results/"thermal_link_checkpoints_W.csv")
+    write_csv(output/"05_radiator_rejection_check.csv",
+              radiator_rejection_rows(steady, links, installed_area_m2))
 
     summary = json.loads((results/"summary.json").read_text(encoding="utf-8"))
-    heater_checks = []
-    for label in ("nominal", "regulated_40K", "fixed_resistor_40K"):
-        info = summary[label]
-        heater_checks.append({
-            "case": label, "shadow_heater_Wh": info["heater_shadow_Wh"],
-            "shadow_min_motor_C": info["shadow_minimum_C"]["M"],
-            "shadow_min_gearbox_C": info["shadow_minimum_C"]["G"],
-            "peak_bank_delivered_W": info["heater_peak_delivered_W"],
-        })
-    write_csv(output/"05_heater_shadow_check.csv", heater_checks)
+    write_csv(output/"05_heater_shadow_check.csv", heater_shadow_rows(summary))
 
 
 def main():
