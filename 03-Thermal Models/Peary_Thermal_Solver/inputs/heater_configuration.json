@@ -1,0 +1,46 @@
+{
+  "revision": "v0.6",
+  "limits_C": {
+    "exposed_frame_survival_min": -180,
+    "motor_survival_min": -50,
+    "gearbox_survival_min": -50,
+    "drive_min": -40,
+    "drive_max": 120,
+    "mobility_survival_max": 120
+  },
+  "patch": {
+    "delivered_W_each": 20,
+    "arc_width_mm": 40,
+    "axial_length_mm": 45,
+    "axial_position_abs_y_mm": [448, 493],
+    "modeled_stack_mm": 0.3,
+    "mli_inner_relief_mm": 0.8,
+    "mli_edge_relief_mm": 2,
+    "bond_thickness_mm": 0.127,
+    "bond_k_W_mK": 0.2,
+    "element": "Flexible polyimide etched foil, bonded to the gearbox crown"
+  },
+  "heater_leads": {
+    "conductors_per_patch": 2,
+    "length_per_conductor_mm": 160,
+    "area_per_conductor_mm2": 0.129,
+    "copper_k_W_mK": 350,
+    "termination_R_K_W_each": 20,
+    "anchor": "Local suspension node S"
+  },
+  "control": {
+    "lead_hours": 6,
+    "drive_and_shadow_on_C": -37,
+    "drive_and_shadow_off_C": -31,
+    "survival_on_C": -47,
+    "survival_off_C": -41,
+    "cutout_trip_C": 45,
+    "cutout_reset_C": 35,
+    "switching": "Four independent current-rated MOSFET power channels. Per-channel series gearbox overtemperature cutout. Trial cutout setpoints for verification."
+  },
+  "sensitivities": {
+    "shadow_terrain_K": 40,
+    "illustrative_nominal_bus_V": 28,
+    "illustrative_low_bus_V": 24
+  }
+}

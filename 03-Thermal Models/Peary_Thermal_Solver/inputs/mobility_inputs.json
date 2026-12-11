@@ -1,0 +1,181 @@
+{
+  "corners": [
+    "front_left",
+    "front_right",
+    "rear_left",
+    "rear_right"
+  ],
+  "geometry_mm": {
+    "hub_x": 380,
+    "hub_y": 620,
+    "axis_z": -550,
+    "hub_inner_face_y": 575,
+    "pivot_x": 350,
+    "pivot_y": 350,
+    "pivot_z": -427.9,
+    "arm_radius": 14,
+    "arm_waypoints_xz": [
+      [
+        350,
+        -450
+      ],
+      [
+        310,
+        -482
+      ],
+      [
+        310,
+        -625
+      ],
+      [
+        380,
+        -625
+      ]
+    ],
+    "support_bar_y": [
+      304,
+      552
+    ],
+    "support_bar_width": 42,
+    "support_bar_height": 24,
+    "support_bar_z": -622,
+    "motor_y": [
+      310,
+      400
+    ],
+    "motor_radius": 44,
+    "motor_pad_y": 354,
+    "motor_base_z": -602,
+    "gearbox_y": [
+      438,
+      504
+    ],
+    "gearbox_radius": 46,
+    "gearbox_pad_y": 470,
+    "gearbox_base_z": -602,
+    "support_pad_width": 30,
+    "support_pad_length": 24,
+    "support_pad_height": 8,
+    "mount_bore_diameter": 4.5,
+    "mount_bolt_core_diameter": 3.3,
+    "mount_bolt_thermal_length": 12,
+    "mount_bolts_per_pad": 2,
+    "coupling_outer_radius": 24,
+    "coupling_inner_radius": 13,
+    "coupling_bolts": 4,
+    "coupling_bolt_circle_radius": 18,
+    "drive_input_radius": 6,
+    "drive_output_radius": 14,
+    "carrier_y": [
+      529,
+      557
+    ],
+    "wheel_bearing_y": [
+      557,
+      575
+    ],
+    "carrier_outer_radius": 31,
+    "carrier_inner_radius": 20,
+    "blanket_display_thickness": 6,
+    "foot_opening_width": 32,
+    "foot_opening_length": 26,
+    "motor_inner_cap_open_radius": 8,
+    "coupling_cap_open_radius": 26,
+    "gear_output_cap_open_radius": 16,
+    "harness_length": 160,
+    "harness_cores": 4,
+    "harness_area_per_core_mm2": 0.129
+  },
+  "materials": {
+    "aluminum": {
+      "name": "6061-T6 aluminum",
+      "k_W_mK": 150,
+      "basis": "screening representative value, NIST cryogenic 6061-T6 data"
+    },
+    "shaft": {
+      "name": "17-4 PH stainless steel",
+      "k_W_mK": 16,
+      "basis": "trial constant based on ATI 17-4 typical room-to-warm data; cold properties open"
+    },
+    "bolt": {
+      "name": "304 stainless steel",
+      "k_W_mK": 13,
+      "basis": "screening representative value, NIST cryogenic 304 data; fastener grade to qualify"
+    },
+    "bearing": {
+      "name": "Stainless bearing-steel envelope",
+      "k_W_mK": 18,
+      "basis": "trial value, bearing material and rolling interface to identify"
+    },
+    "g10": {
+      "name": "G-10 CR glass-epoxy through thickness",
+      "k_W_mK": 0.3,
+      "basis": "screening representative value, NIST cryogenic normal-direction fit"
+    },
+    "copper": {
+      "name": "Copper conductor",
+      "k_W_mK": 350,
+      "basis": "engineering assumption, NIST OFHC copper is comparison only"
+    }
+  },
+  "contacts_h_W_m2K": {
+    "flange": 600,
+    "input_shaft_equivalent": 900,
+    "output_gear_equivalent": 1500,
+    "hub_clamp": 900,
+    "g10": 300,
+    "fastener_equivalent": 1200,
+    "bearing_rolling_equivalent": 100,
+    "bearing_hub": 800,
+    "chassis_pivot": 500,
+    "regolith": 100
+  },
+  "other_resistances": {
+    "harness_termination_K_W_each": 10,
+    "regolith_spreading_K_W_per_wheel": 2.5,
+    "regolith_patch_m2_per_wheel": 0.004
+  },
+  "node_properties": {
+    "motor": {
+      "mass_kg": 2.6,
+      "cp_J_kgK": 700
+    },
+    "gearbox": {
+      "mass_kg": 2,
+      "cp_J_kgK": 600
+    },
+    "suspension": {
+      "mass_kg": 1.6,
+      "cp_J_kgK": 900
+    },
+    "wheel": {
+      "mass_kg": 8,
+      "cp_J_kgK": 900
+    }
+  },
+  "screening": {
+    "radiation_area_wheel_m2": 0.6,
+    "legacy_chassis_and_suspension_area_m2": 2,
+    "bare_MG_alpha": 0.3,
+    "bare_MG_emissivity": 0.7,
+    "blanket_alpha": 0.25,
+    "blanket_outer_emissivity": 0.1,
+    "mli_eff_nominal": 0.025,
+    "mli_eff_degraded": 0.05,
+    "housing_sun_visibility": 0.1,
+    "motor_fraction_of_mobility_heat": 0.6666666666666666,
+    "mobility_limit_C": [
+      -40,
+      120
+    ]
+  },
+  "provenance": {
+    "geometry": "Static inboard motor, coupling, gearbox, bearing and MLI envelopes designed for nominal v0.2 wheel locations. Candidate case metal is 6061-T6. No tread/suspension travel qualification.",
+    "contact": "All h values are assumed effective conductances per nominal area at installed preload. They require measurements in vacuum.",
+    "masses": "Legacy chassis mass covered the frame and deck. Wheel mass/cp comes from the historical thermal register screening. Other new mobility masses and effective cp are engineering assumptions.",
+    "insulation": "Candidate perforated aluminized polyimide film and spacer netting. The 6 mm CAD package and the installed effective emittance are separate screening inputs.",
+    "loads": "Split the published v0.4 mobility heat equally among four corners, with two-thirds in motors and one-third in gearboxes. No additional mobility heat.",
+    "conditions": "v0.4 copies supply hourly loads, terrain shadow, geometry, and original warm hardware links. Same initial +20°C all hardware.",
+    "horizon": "Local mobility surfaces use a 0.5/0.5 level terrain/space split. Mutual obstruction and other rover radiative exchange are unresolved for these new faces."
+  }
+}

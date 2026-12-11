@@ -1,0 +1,39 @@
+case,component,temperature_check,minimum_C,maximum_C,lower_limit_C,upper_limit_C,cold_margin_K,hot_margin_K,result
+mission_nominal,B,Discharge temperature,6.44,26.42,0.00,40.00,6.44,13.58,PASS
+mission_nominal,E,Powered electronics,4.73,27.86,-20.00,60.00,24.73,32.14,PASS
+mission_nominal,W,Warm panel,4.10,22.52,-40.00,70.00,44.10,47.48,PASS
+mission_nominal,R,Radiator coating,-145.16,10.00,-150.00,80.00,4.84,70.00,PASS
+mission_nominal,C,Exposed chassis survival,-127.53,-10.00,-180.00,,52.47,,PASS
+mission_nominal,A,Array temperature screen,-133.47,6.54,-150.00,110.00,16.53,103.46,PASS
+mission_nominal,M_front_left,Motor survival,-43.27,-13.43,-50.00,120.00,6.73,133.43,PASS
+mission_nominal,G_front_left,Gearbox survival,-47.15,-11.52,-50.00,120.00,2.85,131.52,PASS
+mission_nominal,S_front_left,Suspension survival temperature,-110.00,-25.00,-180.00,120.00,70.00,145.00,PASS
+mission_nominal,T_front_left,Wheel survival temperature,-114.88,-30.00,-200.00,120.00,85.12,150.00,PASS
+mission_nominal,M_front_right,Motor survival,-43.27,-13.43,-50.00,120.00,6.73,133.43,PASS
+mission_nominal,G_front_right,Gearbox survival,-47.15,-11.52,-50.00,120.00,2.85,131.52,PASS
+mission_nominal,S_front_right,Suspension survival temperature,-110.00,-25.00,-180.00,120.00,70.00,145.00,PASS
+mission_nominal,T_front_right,Wheel survival temperature,-114.88,-30.00,-200.00,120.00,85.12,150.00,PASS
+mission_nominal,M_rear_left,Motor survival,-43.27,-13.43,-50.00,120.00,6.73,133.43,PASS
+mission_nominal,G_rear_left,Gearbox survival,-47.15,-11.52,-50.00,120.00,2.85,131.52,PASS
+mission_nominal,S_rear_left,Suspension survival temperature,-110.00,-25.00,-180.00,120.00,70.00,145.00,PASS
+mission_nominal,T_rear_left,Wheel survival temperature,-114.88,-30.00,-200.00,120.00,85.12,150.00,PASS
+mission_nominal,M_rear_right,Motor survival,-43.27,-13.43,-50.00,120.00,6.73,133.43,PASS
+mission_nominal,G_rear_right,Gearbox survival,-47.15,-11.52,-50.00,120.00,2.85,131.52,PASS
+mission_nominal,S_rear_right,Suspension survival temperature,-110.00,-25.00,-180.00,120.00,70.00,145.00,PASS
+mission_nominal,T_rear_right,Wheel survival temperature,-114.88,-30.00,-200.00,120.00,85.12,150.00,PASS
+mission_nominal,M_front_left,Scheduled drive temperature,-32.61,-13.43,-40.00,120.00,7.39,133.43,PASS
+mission_nominal,M_front_right,Scheduled drive temperature,-32.61,-13.43,-40.00,120.00,7.39,133.43,PASS
+mission_nominal,M_rear_left,Scheduled drive temperature,-32.61,-13.43,-40.00,120.00,7.39,133.43,PASS
+mission_nominal,M_rear_right,Scheduled drive temperature,-32.61,-13.43,-40.00,120.00,7.39,133.43,PASS
+mission_nominal,G_front_left,Scheduled drive temperature,-37.02,-15.00,-40.00,120.00,2.98,135.00,PASS
+mission_nominal,G_front_right,Scheduled drive temperature,-37.02,-15.00,-40.00,120.00,2.98,135.00,PASS
+mission_nominal,G_rear_left,Scheduled drive temperature,-37.02,-15.00,-40.00,120.00,2.98,135.00,PASS
+mission_nominal,G_rear_right,Scheduled drive temperature,-37.02,-15.00,-40.00,120.00,2.98,135.00,PASS
+mission_nominal,M_front_left,Admitted interval endpoint temperature,-32.61,-13.43,-40.00,120.00,7.39,133.43,PASS
+mission_nominal,M_front_right,Admitted interval endpoint temperature,-32.61,-13.43,-40.00,120.00,7.39,133.43,PASS
+mission_nominal,M_rear_left,Admitted interval endpoint temperature,-32.61,-13.43,-40.00,120.00,7.39,133.43,PASS
+mission_nominal,M_rear_right,Admitted interval endpoint temperature,-32.61,-13.43,-40.00,120.00,7.39,133.43,PASS
+mission_nominal,G_front_left,Admitted interval endpoint temperature,-37.02,-15.00,-40.00,120.00,2.98,135.00,PASS
+mission_nominal,G_front_right,Admitted interval endpoint temperature,-37.02,-15.00,-40.00,120.00,2.98,135.00,PASS
+mission_nominal,G_rear_left,Admitted interval endpoint temperature,-37.02,-15.00,-40.00,120.00,2.98,135.00,PASS
+mission_nominal,G_rear_right,Admitted interval endpoint temperature,-37.02,-15.00,-40.00,120.00,2.98,135.00,PASS

@@ -1,0 +1,18 @@
+{
+  "basis": "Assumed conditioned rover release at mission hour zero. Replace the assumed temperatures when lander interface temperatures are available.",
+  "temperature_C": {
+    "W": 20.0,
+    "R": 10.0,
+    "C": -10.0,
+    "A": -5.0,
+    "M": -20.0,
+    "G": -15.0,
+    "S": -25.0,
+    "T": -30.0
+  },
+  "mobility_survival_ranges_C": {
+    "S": [-180.0, 120.0],
+    "T": [-200.0, 120.0]
+  },
+  "screen_source": "Updated Peary wheel and suspension cold survival limits supplied by the user. The +120 C upper screening bound is from Peary v0.6 Section 6.2."
+}

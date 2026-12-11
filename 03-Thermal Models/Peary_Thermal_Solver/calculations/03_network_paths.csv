@@ -1,0 +1,59 @@
+﻿modeled_path,from,to,heat_from_to_at_h0_W
+BW,B,W,10.0
+EW,E,W,40.000000000000284
+WC,W,C,1.2
+CA,C,A,-7.5
+W-R valve,W,R,0.5
+Warm-box MLI,W,MLI_W_top,4.724929015002017
+Warm-box MLI,W,MLI_W_bottom,4.542088131869451
+Warm-box MLI,W,MLI_W_forward,2.290488546288403
+Warm-box MLI,W,MLI_W_aft,1.0740500917917735
+Warm-box MLI,W,MLI_W_port,1.2700381154517424
+Warm-box MLI,W,MLI_W_starboard,1.258603671826547
+Mutual longwave,M_port,A_port_back,-1.9208830434098956
+Mutual longwave,M_starboard,A_starboard_back,-1.3773126576645278
+Mutual longwave,M_aft,A_aft_back,-2.2071887095984066
+C-S,C,S_front_left,2.3629256379110806
+M-S,M_front_left,S_front_left,0.1418671645805219
+G-S,G_front_left,S_front_left,0.2725101754783903
+M-G,M_front_left,G_front_left,-1.8517231013350701
+G-T,G_front_left,T_front_left,1.486061079132709
+S-T,S_front_left,T_front_left,0.7085634462599332
+C-S,C,S_front_right,2.3629256379110806
+M-S,M_front_right,S_front_right,0.1418671645805219
+G-S,G_front_right,S_front_right,0.2725101754783903
+M-G,M_front_right,G_front_right,-1.8517231013350701
+G-T,G_front_right,T_front_right,1.486061079132709
+S-T,S_front_right,T_front_right,0.7085634462599332
+C-S,C,S_rear_left,2.3629256379110806
+M-S,M_rear_left,S_rear_left,0.1418671645805219
+G-S,G_rear_left,S_rear_left,0.2725101754783903
+M-G,M_rear_left,G_rear_left,-1.8517231013350701
+G-T,G_rear_left,T_rear_left,1.486061079132709
+S-T,S_rear_left,T_rear_left,0.7085634462599332
+C-S,C,S_rear_right,2.3629256379110806
+M-S,M_rear_right,S_rear_right,0.1418671645805219
+G-S,G_rear_right,S_rear_right,0.2725101754783903
+M-G,M_rear_right,G_rear_right,-1.8517231013350701
+G-T,G_rear_right,T_rear_right,1.486061079132709
+S-T,S_rear_right,T_rear_right,0.7085634462599332
+Heater leads,G_front_left,S_front_left,0.005612076841326761
+Heater bond,H_patch_front_left,G_front_left,0.0
+Wheel terrain contact,T_front_left,Terrain,17.641483779999994
+Heater leads,G_front_right,S_front_right,0.005612076841326761
+Heater bond,H_patch_front_right,G_front_right,0.0
+Wheel terrain contact,T_front_right,Terrain,17.641483779999994
+Heater leads,G_rear_left,S_rear_left,0.005612076841326761
+Heater bond,H_patch_rear_left,G_rear_left,0.0
+Wheel terrain contact,T_rear_left,Terrain,17.641483779999994
+Heater leads,G_rear_right,S_rear_right,0.005612076841326761
+Heater bond,H_patch_rear_right,G_rear_right,0.0
+Wheel terrain contact,T_rear_right,Terrain,17.641483779999994
+Housing MLI,M_front_left,MLI_M_front_left,0.1053910534804147
+Housing MLI,G_front_left,MLI_G_front_left,0.09304416718116224
+Housing MLI,M_front_right,MLI_M_front_right,0.1053910534804147
+Housing MLI,G_front_right,MLI_G_front_right,0.09304416718116224
+Housing MLI,M_rear_left,MLI_M_rear_left,0.1053910534804147
+Housing MLI,G_rear_left,MLI_G_rear_left,0.09304416718116224
+Housing MLI,M_rear_right,MLI_M_rear_right,0.1053910534804147
+Housing MLI,G_rear_right,MLI_G_rear_right,0.09304416718116224

@@ -1,0 +1,14 @@
+﻿quantity,value,unit,calculation_or_basis
+Installed patch heaters,4,patches,One per gearbox
+Rated heat per patch,20.0,W,Adopted delivered rating from heater_configuration.json
+Full bank rated heat,80.0,W,Patch count times rated heat
+Patch bond area,0.0018,m^2,Arc width times axial length
+Patch bond resistance,0.35277777777777775,K/W,Bond thickness divided by k A
+Patch film rise at rated power,7.055555555555555,K,Patch power times bond resistance
+Reduced-bus heat per patch,14.693877551020407,W,Rated watts times the square of the bus-voltage ratio
+Heater lead conductance,0.0005612076841326762,W/K,Parallel lead count divided by one lead resistance
+Installed radiator area,0.6,m^2,Sum of the CAD panel areas
+Radiator bank full-open conductance,20.0,W/K,Conductance Trade!D8
+Radiator bank closed leakage conductance,0.05,W/K,Conductance Trade!D9
+Radiator valve begins opening,22.0,degC,Conductance Trade!D14
+Radiator valve fully open,29.0,degC,Conductance Trade!D15
